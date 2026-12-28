@@ -28,3 +28,16 @@ spring:
     locations: classpath:db/migration,classpath:db/demo
 thesishub:
   sample-workflows: true
+---
+spring:
+  config:
+    activate:
+      on-profile: online-test
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo,classpath:db/online
+    placeholders:
+      onlineAdminHash: ${ONLINE_ADMIN_HASH}
+      onlineMentorHash: ${ONLINE_MENTOR_HASH}
+      onlineStudentHash: ${ONLINE_STUDENT_HASH}
+thesishub:
+  sample-workflows: true
