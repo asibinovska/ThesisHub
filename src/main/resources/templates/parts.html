@@ -1,0 +1,61 @@
+<span th:fragment="badge(code)" class="pill" th:classappend="${code}" th:text="${labels.get(code)}"></span>
+<div th:fragment="pager" class="line pager" th:if="${pages>1}">
+    <a th:each="n:${#numbers.sequence(1,pages)}" th:href="${query+n}" th:classappend="${n==num}?'primary'"
+       th:text="${n}"></a>
+</div>
+<div th:fragment="search">
+    <label>Пребарување<input name="q" type="search" placeholder="Пребарај…" th:value="${param.q}">
+    </label>
+</div>
+<label th:fragment="area">Академска област<select name="area">
+    <option value="">Сите области</option>
+    <option th:each="a:${c.options()}" th:value="${a.id}"
+            th:selected="${param.area!=null and param.area[0]==a.id.toString()}" th:text="${a.name}"></option>
+</select>
+</label>
+<div th:fragment="compare" id="compare" hidden class="box line"><strong></strong><a class="primary">Спореди теми</a>
+    <button type="button">Исчисти избор</button>
+</div>
+<article class="box topic" th:fragment="card(t)">
+    <div class="line"><small th:text="${c.areas[t.areaId].name}"></small><span
+            th:replace="~{parts::badge(${t.status})}"></span>
+    </div>
+    <p th:if="${t.visible()}"><small>[[${c.mentors[t.mentorId].sample?'Демо-тема':'Објавена тема'}]] ·
+        [[${c.accepting(t)?'Прима апликации':'Не прима апликации'}]]</small></p>
+    <h3 th:text="${t.title}">
+    </h3>
+    <p th:text="${t.summary}"></p>
+    <div class="tags"><span th:each="tag,i:${t.tags()}" th:if="${i.index<4}" th:text="${tag}"></span>
+    </div>
+    <div class="by"><a th:if="${t.mentorId!=null}" th:href="|/mentors/${c.canonical(t.mentorId)}|"
+                       th:text="${c.users[c.canonical(t.mentorId)].name()}"></a><span
+            th:text="${labels[t.kind]}"></span><span
+            th:if="${t.difficulty!=null}"> · [[${labels.get(t.difficulty)}]]</span><span
+            th:if="${t.estimatedMonths!=null}"> · [[${t.estimatedMonths}]] мес.</span>
+    </div>
+    <div class="line"><a class="outline" th:href="|/topics/${t.id}|">Погледни детали</a><a class="primary"
+                                                                                           th:if="${c.canApply(t)}"
+                                                                                           th:href="|/student/topics/${t.id}/apply|">Аплицирај
+        за објавена тема</a>
+        <label class="inline">
+            <input type="checkbox" class="pick" th:value="${t.id}"> Спореди</label>
+    </div>
+</article>
+<article th:fragment="mentor(m)" class="box topic">
+    <div class="line"><b class="avatar" th:text="${c.initials(m.id)}"></b>
+        <div><small th:text="${m.degree}"></small>
+            <h3><a th:href="|/mentors/${m.id}|" th:text="${c.users[m.id].name()}"></a>
+            </h3>
+        </div>
+    </div>
+    <div class="tags"><span th:each="a:${m.areas}" th:text="${a.name}"></span>
+    </div>
+    <p th:if="${m.academic!=null}" th:text="${m.academic.interests}"></p>
+    <small th:if="${m.source!=null}" th:text="${c.intake(m.id)}"></small>
+    <th:block th:unless="${m.source!=null}"><small>[[${m.sample?'Демо-ментор':'Овластен ментор'}]] · Достапни теми
+        [[${c.count(m.id,null)}]]</small>
+        <div th:text="${c.open(m.id)?'Прифаќа барања':'Менторот моментално не прифаќа нови барања.'}">
+        </div>
+    </th:block>
+    <a class="outline" th:href="|/mentors/${m.id}|">Погледни профил</a>
+</article>

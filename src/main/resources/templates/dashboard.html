@@ -1,0 +1,82 @@
+<div th:fragment="body">
+    <h1 th:if="${c.role('STUDENT')}">Здраво, [[${c.me.firstName}]]!</h1>
+    <p th:if="${c.role('STUDENT')}">Следи го процесот на избор на твојата дипломска тема.</p>
+    <div th:if="${c.role('STUDENT')}" class="box">
+        <div class="line"><a href="/thesis-match">Продолжи со Thesis Match</a><a href="/student/requests">Мои барања</a><a
+                href="/thesis-builder" class="primary">Нов предлог</a></div>
+        <a th:if="${latest!=null}" th:href="|/thesis-builder/${latest.id}|">Продолжи · [[${latest.name()}]] →</a></div>
+    <h1 th:if="${c.role('MENTOR')}">Менторска контролна табла</h1>
+    <h1 th:if="${c.role('ADMIN')}">Администраторска контролна табла</h1>
+    <div class="stats dashboard-stats">
+        <div th:each="item:${stats}"><b>[[${item.value}]]</b> [[${item.key}]]</div>
+    </div>
+    <div th:if="${c.role('ADMIN')}" class="line"><a href="/admin/users/new" class="primary">Креирај менторска сметка</a><a
+            href="/admin/areas">Додај област</a>
+    </div>
+    <th:block th:unless="${c.role('ADMIN')}">
+        <section class="box" th:if="${c.role('STUDENT')}">
+            <div th:if="${active==null}">
+                <h3>Немаш активна првична согласност.</h3>
+                <div class="line"><a href="/topics" class="primary">Истражи теми</a><a href="/mentors">Пронајди
+                    ментор</a>
+                </div>
+            </div>
+            <div th:if="${active!=null}"><small>Прелиминарна согласност · [[${labels[active.agreement]}]]</small>
+                <h2>[[${c.title(active)}]]</h2>[[${c.users[c.canonical(active.mentorId)].name()}]] ·
+                [[${#temporals.format(active.decided,'dd.MM.yyyy')}]]
+                <p>Официјалната пријава се врши одделно според факултетската постапка.</p><a
+                        th:href="|/student/requests/${active.id}|">Детали за барањето</a>
+            </div>
+        </section>
+        <p th:if="${c.role('MENTOR')}"
+           th:text="${c.open(c.id())?'Прифаќаш нови барања.':'Не прифаќаш нови барања.'}"></p>
+        <h2 th:text="${c.role('MENTOR')?'Предлози во тек':'Последни предлози'}">
+        </h2>
+        <p th:if="${inbox.empty}">Нема барања за приказ.</p>
+        <article class="box rowitem" th:each="r:${inbox}">
+            <div><small>[[${labels[r.kind]}]] · [[${#temporals.format(r.created,'dd.MM.yyyy')}]]</small>
+                <h3>[[${c.title(r)}]]</h3><span th:if="${c.role('STUDENT')}"
+                                                th:text="${c.users[c.canonical(r.mentorId)].name()}"></span>
+                <span th:if="${c.role('MENTOR')}">[[${c.users[r.studentId].name()}]] · [[${c.students[r.studentId].studentIndex}]] · [[${c.students[r.studentId].program}]]</span>
+            </div>
+            <div class="line"><span th:replace="~{parts::badge(${r.displayStatus()})}"></span><a
+                    th:href="|${c.base()}/requests/${r.id}|" th:text="${c.role('MENTOR')?'Разгледај':'Детали'}"></a>
+                <form th:if="${c.role('STUDENT') and r.inProgress()}" method="post" th:action="@{${path}}">
+                    <input type="hidden" name="key" th:value="${r.id}">
+                    <input type="hidden" name="reviewRevision" th:value="${r.reviewRevision}">
+                    <button name="action" value="withdraw" data-confirm="true" class="primary">Повлечи барање</button>
+                </form>
+            </div>
+        </article>
+        <a th:href="|${c.base()}/requests|">Погледни ги сите предлози →</a>
+        <div th:if="${c.role('MENTOR')}">
+            <h2>Неодамна креирани теми</h2><a href="/mentor/topics/new" class="primary">Нова дипломска тема</a>
+            <p th:if="${own.empty}">Немаш креирано теми.</p>
+            <article th:each="t:${own}" class="box rowitem">
+                <div>
+                    <small>[[${c.areas[t.areaId].name}]] · [[${labels[t.kind]}]] <span th:if="${t.published!=null}">· [[${#temporals.format(t.published,'dd.MM.yyyy')}]]</span></small>
+                    <h3>[[${t.title}]]</h3>Апликации во тек · [[${c.pending(t.id)}]]
+                </div>
+                <div class="line"><span th:replace="~{parts::badge(${t.status})}"></span><a
+                        th:href="|/mentor/topics/${t.id}|">Преглед</a>
+                    <a th:if="${t.editable() and c.pending(t.id)==0}" th:href="|/mentor/topics/${t.id}/edit|">Уреди</a>
+                    <form th:if="${t.status=='DRAFT'}" method="post" th:action="@{${path}}">
+                        <input type="hidden" name="key" th:value="${t.id}"><input type="hidden" name="version"
+                                                                                  th:value="${t.version}">
+                        <button name="action" value="publish" data-confirm="true" class="primary">Објави</button>
+                    </form>
+                    <form th:if="${t.editable()}" method="post" th:action="@{${path}}">
+                        <input type="hidden" name="key" th:value="${t.id}"><input type="hidden" name="version"
+                                                                                  th:value="${t.version}">
+                        <label th:if="${c.pending(t.id)>0}">Причина за затворање на [[${c.pending(t.id)}]] барања<input
+                                name="reason" required maxlength="3000"></label>
+                        <button name="action" value="archive"
+                                th:attr="data-confirm=|Ќе се затворат ${c.pending(t.id)} барања со причина „Темата е архивирана“. Нема автоматско враќање. Продолжи?|"
+                                class="primary">Архивирај
+                        </button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </th:block>
+</div>

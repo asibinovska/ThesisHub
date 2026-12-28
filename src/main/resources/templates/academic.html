@@ -1,0 +1,50 @@
+<section th:fragment="timeline" class="box">
+    <small>ФИНКИ – УКИМ</small>
+    <h2>Образование и избор</h2>
+    <ol class="milestones">
+        <li th:each="event:${academic.timeline}">
+            <a th:href="${event.url}" target="_blank" rel="noopener noreferrer"
+               th:aria-label="|Извор за ${event.year}|">[[${event.year}]] ↗</a>
+            <span th:text="${event.description}"></span>
+        </li>
+    </ol>
+</section>
+<div th:fragment="research">
+    <small>НАУЧНА РАБОТА И КОНТАКТ</small>
+    <h2>Истражувачки интереси</h2>
+    <p th:text="${academic.interests}"></p>
+</div>
+<div th:fragment="consultation" class="consult">
+    <h3><img src="/calendar.svg" alt=""> Консултации</h3>
+    <p th:text="${academic.hours ?: 'За актуелни термини за консултации, проверете ги официјалните информации на факултетот.'}"></p>
+    <a th:href="${academic.consultationUrl}" target="_blank" rel="noopener noreferrer">Провери ги актуелните термини
+        ↗</a>
+</div>
+<section th:fragment="semester(title,icon,items)" class="semester">
+    <h3><span aria-hidden="true" th:text="${icon}"></span> [[${title}]] <b th:text="${items.size()}"></b></h3>
+    <p th:if="${items.empty}">За овој семестар нема потврдени предмети во изворот.</p>
+    <th:block th:each="course:${items}">
+        <div th:replace="~{academic::courseCard(${course})}"></div>
+    </th:block>
+</section>
+<th:block th:fragment="courseCard(subject)">
+    <a class="course" th:if="${subject.url!=null}" th:href="${subject.url}" target="_blank" rel="noopener noreferrer">
+        <img src="/book.svg" alt=""><span th:text="${subject.title}"></span><b aria-hidden="true">↗</b>
+    </a>
+    <div class="course" th:if="${subject.url==null}"><img src="/book.svg" alt=""><span
+            th:text="${subject.title}"></span></div>
+</th:block>
+<a th:fragment="sourceLink(label,link)" th:if="${link!=null}" th:href="${link}" target="_blank"
+   rel="noopener noreferrer" th:text="|${label} ↗|"></a>
+<section th:fragment="sources" class="references">
+    <h3>Извори и академски информации</h3>
+    <div class="line">
+        <a th:replace="~{academic::sourceLink('Академски профил',${m.source})}"></a>
+        <a th:replace="~{academic::sourceLink('Наставен кадар',${academic.directoryUrl})}"></a>
+        <a th:replace="~{academic::sourceLink('Билтен на УКИМ',${academic.reportUrl})}"></a>
+        <a th:replace="~{academic::sourceLink('Одлука за избор',${academic.decisionUrl})}"></a>
+        <a th:replace="~{academic::sourceLink('Консултации',${academic.consultationUrl})}"></a>
+    </div>
+    <p>Датум на изворниот запис · [[${academic.verified}]]</p>
+    <p th:if="${academic.edited!=null}">Последна измена · [[${academic.edited}]]. Измената не е потврда на изворот.</p>
+</section>

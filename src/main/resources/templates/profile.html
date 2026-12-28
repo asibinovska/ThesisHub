@@ -1,0 +1,71 @@
+<div th:fragment="body">
+    <div th:if="${c.role('STUDENT')}" class="line"><a href="/thesis-match">Уреди интереси во Thesis Match</a><a
+            href="/thesis-match/results">Мои препораки</a></div>
+    <form class="box paper stack" method="post" th:action="@{${path}}">
+        <h2>Мој профил</h2>
+        <p>[[${u.email}]]</p>
+        <label>Име *<input type="text" name="first" maxlength="3000" required
+                           th:value="${old!=null and old.containsKey('first')?old['first']:u.firstName}">
+        </label>
+        <label>Презиме *<input type="text" name="last" maxlength="3000" required
+                               th:value="${old!=null and old.containsKey('last')?old['last']:u.lastName}">
+        </label>
+        <th:block th:if="${s!=null}"><p>Индекс · [[${s.studentIndex}]]</p>
+            <label>Студиска програма *<input type="text" name="program" list="programs" maxlength="3000" required
+                                             th:value="${old!=null and old.containsKey('program')?old['program']:s!=null?s.program:''}">
+            </label>
+            <datalist id="programs">
+                <option value="Примена на информациски технологии"></option>
+                <option value="Софтверско инженерство и информациски системи"></option>
+                <option value="Интернет, мрежи и безбедност"></option>
+                <option value="Информатичка едукација"></option>
+                <option value="Компјутерско инженерство"></option>
+                <option value="Компјутерски науки"></option>
+                <option value="Стручни студии за програмирање"></option>
+            </datalist>
+            <label>Академски интереси<textarea rows="3" name="interests" maxlength="3000"
+                                               th:text="${old!=null and old.containsKey('interests')?old['interests']:s.interests}"></textarea>
+            </label>
+        </th:block>
+        <th:block th:if="${m!=null}">
+            <label>Академска титула *<input type="text" name="degree" maxlength="3000" required
+                                            th:value="${old!=null and old.containsKey('degree')?old['degree']:m.degree}">
+            </label>
+            <fieldset>
+                <legend>Академски области *</legend>
+                <label class="inline" th:each="a:${c.options()}">
+                    <input type="checkbox" name="areas" th:value="${a.id}"
+                           th:checked="${checkedAreas!=null?checkedAreas.contains(a.id.toString()):m.has(a.id)}">
+                    [[${a.name}]]</label>
+            </fieldset>
+            <label>Кратка биографија<textarea rows="3" name="bio" maxlength="3000"
+                                              th:text="${old!=null and old.containsKey('bio')?old['bio']:m.bio}"></textarea>
+            </label>
+            <label>Јавна контактна адреса<input type="email" name="contact" maxlength="3000"
+                                                th:value="${old!=null and old.containsKey('contact')?old['contact']:m.contact}">
+            </label>
+            <label class="inline">
+                <input type="checkbox" name="accepting"
+                       th:checked="${old!=null?old.containsKey('accepting'):m.accepting}"> Прифаќам нови барања за
+                дипломски теми</label>
+        </th:block>
+        <div class="line">
+            <button name="action" value="profile" class="primary">Зачувај промени</button>
+            <a href="/dashboard">Откажи</a>
+        </div>
+    </form>
+    <form class="box paper stack" method="post" th:action="@{/password}">
+        <h2>Промени лозинка</h2>
+        <label>Тековна лозинка *<input type="password" name="current" maxlength="72" required minlength="8">
+        </label>
+        <label>Нова лозинка *<input type="password" name="password" maxlength="72" required minlength="8">
+        </label>
+        <button type="button" class="showPass">Прикажи лозинка</button>
+        <label>Потврди лозинка *<input type="password" name="confirm" maxlength="72" required minlength="8">
+        </label>
+        <div class="line">
+            <button name="action" value="password" data-confirm="true" class="primary">Промени лозинка</button>
+            <a href="/dashboard">Откажи</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,31 @@
+<div th:fragment="body">
+    <h1 th:text="${demo?'Демо-ментори':'Ментори'}"></h1>
+    <p>Академски профили на професори од ФИНКИ. За можноста за менторство контактирај го професорот.</p>
+    <a th:if="${c.sampleWorkflows and !demo}" class="outline" href="/mentors?mode=demo">Демо-ментори</a>
+    <form class="box filters">
+        <div th:replace="~{parts::search}">
+        </div>
+        <label th:replace="~{parts::area}">
+        </label>
+        <input th:if="${demo}" type="hidden" name="mode" value="demo">
+        <label th:if="${demo}">Достапност<select name="status">
+            <option value="">Сите</option>
+            <option value="true" th:selected="${param.status!=null and param.status[0]=='true'}">Прифаќа барања</option>
+            <option value="false" th:selected="${param.status!=null and param.status[0]=='false'}">Не прифаќа барања
+            </option>
+        </select>
+        </label>
+        <button class="primary">Примени филтри</button>
+        <a th:href="${demo?'/mentors?mode=demo':'/mentors'}">Исчисти филтри</a>
+    </form>
+    <p th:if="${total==0}">Нема ментори за избраните критериуми.</p>
+    <p>Резултати · [[${total}]]</p>
+    <div class="grid two">
+        <th:block th:each="m:${rows}">
+            <article th:replace="~{parts::mentor(${m})}">
+            </article>
+        </th:block>
+    </div>
+    <div th:replace="~{parts::pager}">
+    </div>
+</div>

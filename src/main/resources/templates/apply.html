@@ -1,0 +1,25 @@
+<div th:fragment="body">
+    <p>Ментор · [[${c.users[c.canonical(m.id)].name()}]]</p>
+    <h2>[[${t.title}]]</h2>
+    <p>[[${t.summary}]]</p>
+    <th:block th:if="${c.canApply(t)}">
+        <form class="box paper stack" method="post" th:action="@{${path}}">
+            <h2>Аплицирај за тема</h2>
+            <input type="hidden" name="key" th:value="${t.id}">
+            <label>Мотивација за избор на темата *<textarea rows="3" name="motivation" maxlength="3000" required
+                                                            th:text="${old!=null and old.containsKey('motivation')?old['motivation']:''}"></textarea>
+            </label>
+            <label>Релевантни предзнаења и искуство *<textarea rows="3" name="experience" maxlength="3000" required
+                                                               th:text="${old!=null and old.containsKey('experience')?old['experience']:''}"></textarea>
+            </label>
+            <label>Дополнителен коментар<textarea rows="3" name="note" maxlength="3000"
+                                                  th:text="${old!=null and old.containsKey('note')?old['note']:''}"></textarea>
+            </label>
+            <div class="line">
+                <button name="action" value="apply" data-confirm="true" class="primary">Поднеси барање</button>
+                <a href="/dashboard">Откажи</a>
+            </div>
+        </form>
+    </th:block>
+    <p th:unless="${c.canApply(t)}">[[${c.denial(t)}]] <a th:href="${c.requestLink(t)}">Мои барања</a></p>
+</div>

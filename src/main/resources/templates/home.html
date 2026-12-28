@@ -1,0 +1,64 @@
+<div th:fragment="body">
+    <section class="hero">
+        <div>
+            <h1>Пронајди ја вистинската тема за твојата дипломска работа</h1>
+            <p>Истражи идеи, запознај ги академските интереси на професорите и откриј кои теми одговараат на твоите
+                знаења.</p>
+            <div class="line"><a class="primary" href="/topics">Истражи дипломски теми</a><a class="outline"
+                                                                                             href="/mentors">Пронајди
+                ментор</a><a class="outline" href="/thesis-builder">Подготви своја идеја</a></div>
+        </div>
+        <img src="/study.svg" alt="">
+    </section>
+    <section class="grid two paths" th:if="${c.me==null or c.role('STUDENT')}">
+        <a class="box" href="/thesis-match"><img src="/discover.svg" alt="">
+            <h2>Thesis Match</h2>
+            <p>Откриј која тема ти одговара.</p></a>
+        <a class="box" href="/thesis-builder"><img src="/proposal.svg" alt="">
+            <h2>Thesis Builder</h2>
+            <p>Претвори ја твојата идеја во предлог за дипломска работа.</p></a>
+    </section>
+    <form class="box filters quick" action="/topics">
+        <label>Клучен збор<input type="search" name="q" placeholder="Пребарај дипломска тема…">
+        </label>
+
+        <button class="primary">Пребарај</button>
+    </form>
+    <div class="stats">
+        <div><b>[[${c.origins('IDEA')}]]</b> Илустративни идеи</div>
+        <div><b>[[${c.professors().size()}]]</b> Академски профили</div>
+        <div><b>[[${c.topicAreas().size()}]]</b> Академски области</div>
+    </div>
+    <div class="line">
+        <h2>Идеи и дипломски теми</h2><a href="/topics">Погледни ги сите теми →</a>
+    </div>
+    <div class="grid">
+        <th:block th:each="t:${latest}">
+            <article th:replace="~{parts::card(${t})}">
+            </article>
+        </th:block>
+    </div>
+    <h2>Истражи според твоите интереси</h2>
+    <div class="grid areas"><a class="box" th:each="a:${c.topicAreas()}" th:href="|/topics?area=${a.id}|"><img
+            src="/cap.svg" alt=""> [[${a.name}]] <b>[[${c.publicCount(a.id)}]]</b></a>
+    </div>
+    <section th:if="${!subjects.empty}">
+        <h3>Поврзани предмети</h3>
+        <div class="grid areas"><a class="box" th:each="subject:${subjects}"
+                                   th:href="@{/topics(subject=${subject.code()})}"><img src="/book.svg" alt="">
+            [[${subject.name()}]] <b>[[${subject.count()}]]</b></a></div>
+    </section>
+    <h2>Како функционира ThesisHub?</h2>
+    <ol class="route">
+        <li><img src="/discover.svg" alt="">
+            <h3>Истражи теми и ментори</h3>
+            <p>Спореди ги предзнаењата и целите на најмногу три теми.</p></li>
+        <li><img src="/proposal.svg" alt="">
+            <h3>Откриј соодветна тема или предложи сопствена</h3>
+            <p>Опиши што сакаш да истражиш и преземи структуриран PDF.</p></li>
+        <li><img src="/agree.svg" alt="">
+            <h3>Подготви предлог и контактирај потенцијален ментор</h3>
+            <p>Овластен ментор може да го разгледа предлогот. За јавен профил користи го официјалниот контакт.</p></li>
+    </ol>
+    <div th:replace="~{parts::compare}"></div>
+</div>

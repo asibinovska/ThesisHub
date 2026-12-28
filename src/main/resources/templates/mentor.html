@@ -1,0 +1,102 @@
+<div th:fragment="body" class="mentor-page">
+    <a th:href="${m.sample?'/mentors?mode=demo':'/mentors'}"
+       th:text="${m.sample?'← Демо-ментори':'← Ментори'}"></a>
+    <header class="box person">
+        <b class="avatar" th:text="${c.initials(m.id)}"></b>
+        <div>
+            <small th:text="${m.source!=null?'ФИНКИ – УКИМ · ЈАВЕН ПРОФИЛ':(m.sample?'ДЕМО-МЕНТОР · ИЗМИСЛЕНА СМЕТКА':'ОВЛАСТЕН МЕНТОР')}"></small>
+            <h1 th:text="${c.users[m.id].name()}"></h1>
+            <strong th:text="${m.degree}"></strong>
+            <a th:if="${m.source!=null and m.contact!=null}" th:href="|mailto:${m.contact}|" th:text="${m.contact}"></a>
+            <div class="tags"><span th:each="a:${m.areas}" th:text="${a.name}"></span></div>
+        </div>
+        <a class="outline" th:if="${m.source!=null}" th:href="${m.source}" target="_blank" rel="noopener noreferrer">Профил
+            на ФИНКИ ↗</a>
+    </header>
+    <div class="line" th:if="${c.potential(m.id) and (c.me==null or c.role('STUDENT'))}">
+        <a class="primary" th:href="|/thesis-builder/select-topic?mentor=${m.id}|">Подготви предлог со овој ментор</a>
+    </div>
+    <small th:if="${m.source!=null and c.recipient(m.id)==m.id}">Јавен академски профил. Достапноста за менторство не е
+        потврдена.</small>
+    <section class="box">
+        <p th:if="${c.recipient(m.id)!=m.id}"
+           th:text="${c.open(c.recipient(m.id))?'Прима барања во ThesisHub':'Приемот на нови барања е паузиран'}"></p>
+        <h2>Биографија</h2>
+        <p th:text="${#strings.isEmpty(m.bio)?'Нема објавена биографија.':m.bio}"></p>
+        <th:block th:if="${m.source==null}">
+            <p th:text="${c.open(m.id)?'Прифаќа нови барања':'Менторот моментално не прифаќа нови барања.'}"></p>
+
+        </th:block>
+    </section>
+    <th:block th:if="${academic!=null}">
+        <div class="grid two">
+            <section th:replace="~{academic::timeline}"></section>
+            <section class="box">
+                <div th:replace="~{academic::research}"></div>
+                <div th:replace="~{academic::consultation}"></div>
+            </section>
+        </div>
+        <section class="box teaching">
+            <small>НАСТАВНА ДЕЈНОСТ</small>
+            <h2>Предмети по семестар</h2>
+            <p th:if="${academic.teaching.empty and academic.unclassified.empty}">Во моментов нема потврдени јавно
+                достапни информации за наставната дејност.</p>
+            <div th:each="term:${academic.teaching}">
+                <p>[[${term.year}]] · <a th:href="${term.url}" target="_blank" rel="noopener noreferrer">Извор за
+                    наставата ↗</a></p>
+                <div class="semesters">
+                    <section th:replace="~{academic::semester('Зимски семестар','❄',${term.winter})}"></section>
+                    <section th:replace="~{academic::semester('Летен семестар','☀',${term.summer})}"></section>
+                </div>
+            </div>
+            <th:block th:if="${!academic.unclassified.empty}">
+                <section
+                        th:replace="~{academic::semester('Предмети без потврден семестар','◇',${academic.unclassified})}"></section>
+            </th:block>
+            <p class="notice">Прикажан е избор од документираната настава. Врските водат до описи на предметите. За
+                тековната настава провери го распоредот на факултетот.</p>
+        </section>
+    </th:block>
+    <section th:if="${!published.empty}">
+        <h2 th:text="${m.source!=null?'Јавно објавени дипломски теми':'Објавени теми во ThesisHub'}"></h2>
+        <div class="grid">
+            <div th:each="t:${published}">
+                <article th:replace="~{parts::card(${t})}"></article>
+                <p th:if="${t.official()}"><a th:href="${t.source}">Официјален извор ↗</a>
+                    <span th:if="${t.published!=null}" th:text="${#temporals.format(t.published,'dd.MM.yyyy')}"></span>
+                </p>
+            </div>
+        </div>
+    </section>
+    <section th:if="${m.source!=null}">
+        <h2>Дипломски идеи поврзани со академските интереси</h2>
+        <p th:if="${!relatedIdeas.empty}">Истражи идеи од каталогот на ThesisHub кои се поврзани со научната работа,
+            наставата и интересите на професорот.</p>
+        <p th:if="${relatedIdeas.empty}">Сè уште нема поврзани идеи за оваа академска област. Можеш да подготвиш
+            сопствен предлог со Thesis Builder.</p>
+        <div class="grid related-ideas">
+            <article class="box topic" th:each="link:${relatedIdeas}" th:with="idea=${c.topics.get(link.topicId)}">
+                <small>[[${c.areas[idea.areaId].name}]] · [[${labels[idea.kind]}]]</small>
+                <h3 th:text="${idea.title}"></h3>
+                <p th:text="${idea.summary}"></p>
+                <p><strong>Технологии</strong> · [[${idea.tech}]]</p>
+                <p class="suggestion-reason" th:text="${link.reason}"></p>
+                <div class="related-actions">
+                    <a class="outline" th:href="|/topics/${idea.id}|">Погледни тема</a>
+                    <form th:if="${c.me==null or c.role('STUDENT')}" method="post" th:action="@{/thesis-builder/start}">
+                        <input type="hidden" name="topic" th:value="${idea.id}">
+                        <input type="hidden" name="mentor" th:value="${m.id}">
+                        <button class="primary">Подготви предлог со овој ментор →</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+        <small th:if="${!relatedIdeas.empty}">Прикажаните идеи се препорачани од ThesisHub според академската
+            релевантност. Тие не претставуваат официјално објавени теми или потврда за достапноста на
+            професорот.</small>
+    </section>
+    <th:block th:if="${academic!=null}">
+        <section th:replace="~{academic::sources}"></section>
+    </th:block>
+    <div th:replace="~{parts::compare}"></div>
+</div>

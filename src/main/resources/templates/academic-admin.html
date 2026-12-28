@@ -1,0 +1,110 @@
+<div th:fragment="body">
+    <nav class="line" aria-label="Академски каталог">
+        <a href="#topics">Теми</a><a href="#professors">Професори</a>
+        <a href="/admin/areas">Академски области</a><a href="/admin/technologies">Технологии</a>
+    </nav>
+    <h1>Академски каталог</h1>
+    <h2 id="professors">Јавни профили</h2>
+    <p>Провери го официјалниот извор пред да ја зачуваш биографијата или истражувачките интереси.</p>
+    <details class="box" th:each="m:${c.professors()}" th:if="${m.academic!=null}">
+        <summary th:text="${c.users[m.id].name()}"></summary>
+        <form class="stack" method="post" th:action="@{/admin/catalog}">
+            <label>Извор на профилот<input type="url" required name="profileSource" th:value="${m.source}"></label>
+            <a th:href="${m.source}">Официјален извор ↗</a>
+            <input type="hidden" name="type" value="profile"><input type="hidden" name="key" th:value="${m.id}">
+            <label>Биографија<textarea name="description" required maxlength="3000"
+                                       th:text="${m.bio}"></textarea></label>
+            <label>Истражувачки интереси<textarea name="interests" required maxlength="800"
+                                                  th:text="${m.academic.interests}"></textarea></label>
+            <button class="primary">Зачувај измена</button>
+        </form>
+    </details>
+    <h2 id="topics">Академски теми</h2>
+    <details class="box">
+        <summary>Додај тема</summary>
+        <form th:replace="~{academic-admin::topicForm(null)}"></form>
+    </details>
+    <details class="box" th:each="t:${c.published()}" th:if="${t.idea() or t.official()}">
+        <summary th:text="${t.title}"></summary>
+        <form th:replace="~{academic-admin::topicForm(${t})}"></form>
+        <details>
+            <summary>Поврзи предмет со документирана програма</summary>
+            <form method="post" class="stack" th:action="@{/admin/catalog}">
+                <input type="hidden" name="key" th:value="${t.id}">
+                <label>Шифра на предмет<input required name="code" maxlength="25"></label>
+                <label>Назив<input name="subjectTitle" maxlength="250"></label>
+                <label>Официјална програма на ФИНКИ<input type="url" name="subjectSource"></label>
+                <button name="type" value="subject">Зачувај врска</button>
+                <button name="type" value="removeSubject" data-confirm="Отстрани ја врската со оваа шифра?">Отстрани по
+                    шифра
+                </button>
+            </form>
+        </details>
+        <section class="relevance-editor">
+            <h3>Релевантни потенцијални ментори</h3>
+            <div th:each="link:${c.topicLinks(t.id)}" class="part">
+                <div><strong th:text="${c.users.get(link.mentorId).name()}"></strong>
+                    <p th:text="${link.reason}"></p></div>
+                <form method="post" th:action="@{/admin/catalog}">
+                    <input type="hidden" name="type" value="unlink">
+                    <input type="hidden" name="key" th:value="${t.id}">
+                    <input type="hidden" name="mentorId" th:value="${link.mentorId}">
+                    <button class="outline">Отстрани врска</button>
+                </form>
+            </div>
+            <form method="post" class="stack" th:action="@{/admin/catalog}">
+                <input type="hidden" name="type" value="link"><input type="hidden" name="key" th:value="${t.id}">
+                <label>Пребарај професор<input type="search" data-mentor-filter placeholder="Име и презиме"></label>
+                <label>Професор<select name="mentorId" required>
+                    <option value="">Избери академски профил</option>
+                    <option th:each="m:${c.professors()}" th:value="${m.id}" th:text="${c.users[m.id].name()}"></option>
+                </select></label>
+                <label>Образложение за академската релевантност<textarea name="reason" maxlength="500"
+                                                                         required></textarea></label>
+                <button class="primary">Зачувај врска</button>
+            </form>
+        </section>
+    </details>
+</div>
+
+
+<form th:fragment="topicForm(t)" class="stack" method="post" th:action="@{/admin/catalog}">
+    <input type="hidden" name="key" th:value="${t==null ? 0 : t.id}">
+    <label>Потекло<select name="type">
+        <option value="idea" th:selected="${t==null or t.idea()}">Илустративна идеја на ThesisHub</option>
+        <option value="official" th:selected="${t!=null and t.official()}">Официјално објавена тема</option>
+    </select></label>
+    <label>Наслов<input name="title" maxlength="250" required th:value="${t?.title}"></label>
+    <label>Академска област<select name="area" required>
+        <option value="">Избери област</option>
+        <option th:each="area:${c.options()}" th:value="${area.id}" th:text="${area.name}"
+                th:selected="${t!=null and t.areaId==area.id}"></option>
+    </select></label>
+    <label>Краток опис<textarea name="summary" rows="2" required maxlength="3000"
+                                th:text="${t?.summary}"></textarea></label>
+    <label>Подетален опис<textarea name="description" rows="3" required maxlength="3000"
+                                   th:text="${t?.description}"></textarea></label>
+    <label>Цели<textarea name="objective" rows="2" required maxlength="3000"
+                         th:text="${t?.objective}"></textarea></label>
+    <label>Очекувани резултати<textarea name="outcome" rows="2" required maxlength="3000"
+                                        th:text="${t?.outcome}"></textarea></label>
+    <label>Предзнаења<textarea name="requirements" rows="2" required maxlength="3000"
+                               th:text="${t?.requirements}"></textarea></label>
+    <label>Технологии (разделени со запирка)<input name="tech" maxlength="3000" required th:value="${t?.tech}"></label>
+    <label>Тип<select name="kind" required>
+        <option th:each="kind:${kinds}" th:value="${kind}" th:text="${labels.get(kind)}"
+                th:selected="${t!=null and t.kind==kind}"></option>
+    </select></label>
+    <label>Тежина<select name="difficulty" required>
+        <option th:each="level:${levels}" th:value="${level}" th:text="${labels.get(level)}"
+                th:selected="${t!=null and t.difficulty==level}"></option>
+    </select></label>
+    <label>Месеци<input name="months" type="number" min="1" max="36" required th:value="${t?.estimatedMonths}"></label>
+    <label>Професор наведен во официјалниот извор<select name="author">
+        <option value="">Избери професор за официјална тема</option>
+        <option th:each="m:${c.professors()}" th:value="${m.id}" th:text="${c.users.get(m.id).name()}"
+                th:selected="${t!=null and t.mentorId==m.id}"></option>
+    </select></label>
+    <label>Официјален извор од ФИНКИ<input name="source" type="url" th:value="${t?.source}"></label>
+    <button class="primary">Зачувај тема</button>
+</form>

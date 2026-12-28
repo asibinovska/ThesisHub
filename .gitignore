@@ -1,0 +1,30 @@
+target/
+.idea/
+*.iml
+.env
+.DS_Store
+
+# Build output
+target/
+*.class
+*.jar
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# macOS
+.DS_Store
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Temporary files
+*.tmp
+*.swp

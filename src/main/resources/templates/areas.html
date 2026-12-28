@@ -1,0 +1,33 @@
+<div th:fragment="body">
+    <h1>Академски области</h1>
+    <form class="box paper stack" method="post" th:action="@{${path}}">
+        <h2>Податоци за област</h2>
+        <input type="hidden" name="key" th:value="${a.id}">
+        <label>Име *<input type="text" name="name" maxlength="3000" required
+                           th:value="${old!=null and old.containsKey('name')?old['name']:a.name}">
+        </label>
+        <label>Опис<textarea rows="3" name="description" maxlength="3000"
+                             th:text="${old!=null and old.containsKey('description')?old['description']:a.description}"></textarea>
+        </label>
+        <div class="line">
+            <button class="primary" name="action" value="area"
+                    th:text="${a.id==null?'Додај област':'Зачувај промени'}"></button>
+            <a href="/admin/areas">Откажи</a>
+        </div>
+    </form>
+    <article class="box rowitem" th:each="item:${c.areas.values()}">
+        <div><small>[[${item.active?'Активна':'Неактивна'}]] · Теми [[${counts[item.id]?:0}]]</small>
+            <h3>[[${item.name}]]</h3>[[${item.description}]]
+        </div>
+        <div class="line"><a th:href="|/admin/areas/${item.id}/edit|">Уреди</a>
+            <form th:if="${!item.active}" method="post" th:action="@{/admin/areas}">
+                <input type="hidden" name="key" th:value="${item.id}">
+                <button name="action" value="toggleArea" data-confirm="true" class="primary">Активирај</button>
+            </form>
+            <form th:if="${item.active}" method="post" th:action="@{/admin/areas}">
+                <input type="hidden" name="key" th:value="${item.id}">
+                <button name="action" value="toggleArea" data-confirm="true" class="primary">Деактивирај</button>
+            </form>
+        </div>
+    </article>
+</div>

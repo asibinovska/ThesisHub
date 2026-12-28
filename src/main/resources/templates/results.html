@@ -1,0 +1,208 @@
+<div th:fragment="body" class="guide match-results">
+
+  <small>THESIS MATCH</small>
+  <h1>Твоите персонализирани препораки</h1>
+
+  <p class="match-intro">
+    Теми и ментори што најмногу одговараат на твоите интереси и познавања.
+  </p>
+
+  <div class="box match-summary">
+
+    <div class="match-summary-meta">
+      <b th:each="ar:${c.options()}"
+         th:if="${chosen.contains(ar.id.toString())}">
+        [[${ar.name}]] ·
+      </b>
+
+      [[${a['tech'].isEmpty()?'Без искуство':a['tech'].replace(',',', ')}]]
+      · <span th:text="${labels[a['kind']]}"></span>
+      · [[${a['time']=='ANY' or a['time']=='FLEX'?'Флексибилно':a['time']+' мес.'}]]
+      · <span th:text="${labels[a['level']]}"></span>
+    </div>
+
+    <p class="match-summary-note">
+      Процентот го прикажува совпаѓањето со твоите одговори.
+      Менторот самостојно одлучува за прифаќање на предлогот.
+    </p>
+
+    <div class="match-actions match-toolbar">
+
+      <a class="outline" href="/thesis-match">
+        Измени ги одговорите
+      </a>
+
+      <a class="outline" href="/thesis-match?reset=true">
+        Започни повторно
+      </a>
+
+      <form th:if="${c.me==null or c.role('STUDENT')}"
+            method="post"
+            th:action="@{/thesis-match/save}">
+
+        <button type="submit" class="primary">
+          [[${c.me==null?'Најави се за зачувување':'Зачувај ги преференциите'}]]
+        </button>
+
+      </form>
+
+      <form th:if="${c.role('STUDENT')}"
+            method="post"
+            th:action="@{/thesis-match/clear}">
+
+        <button type="submit"
+                class="outline"
+                data-confirm="Избриши ги зачуваните преференции?">
+          Избриши зачувани преференции
+        </button>
+
+      </form>
+
+      <a class="outline"
+         href="#similar"
+         th:if="${!suggestions.empty}">
+        Ментори со слични интереси ↓
+      </a>
+
+    </div>
+
+  </div>
+
+  <div th:if="${ranked.empty or ranked[0].raw lt 60}"
+       class="call">
+
+    <h2>Не пронајдовме тема која целосно одговара на твоите интереси.</h2>
+
+    <p>Промени ги одговорите или подготви сопствен предлог.</p>
+
+    <p>
+      [[${ranked.empty?'Нема теми во каталогот.':'Најдоброто совпаѓање е под 60%.'}]]
+    </p>
+
+    <a class="outline" href="/thesis-match">
+      Промени ги одговорите
+    </a>
+
+    <a th:if="${c.me==null or c.role('STUDENT')}"
+       class="primary"
+       href="/thesis-builder">
+      Започни Thesis Builder
+    </a>
+
+  </div>
+
+  <section class="box" th:if="${focus!=null}">
+    <h2>Совпаѓање за [[${focus.topic.title}]]</h2>
+    <div th:replace="~{guide::score(${focus})}"></div>
+  </section>
+
+  <h2 class="match-list-title">
+    Теми и идеи · [[${totalMatches}]]
+  </h2>
+
+  <article class="box match-topic-card"
+           th:each="s:${ranked}"
+           th:with="t=${s.topic}">
+
+    <small>
+      [[${labels[t.status]}]]
+      · [[${c.areas[t.areaId].name}]]
+      · [[${t.idea()?'Илустративна идеја на ThesisHub':c.users[c.canonical(t.mentorId)].name()}]]
+    </small>
+
+    <h3>[[${t.title}]]</h3>
+
+    <p>[[${t.summary}]]</p>
+
+    <div class="match-topic-tags">
+
+    <span class="match-tag tag-tech"
+          th:if="${!#strings.isEmpty(t.tech)}"
+          th:each="technology : ${#strings.arraySplit(t.tech, ',')}"
+          th:text="${#strings.trim(technology)}">
+    </span>
+
+      <span class="match-tag tag-kind"
+            th:text="${labels[t.kind]}">
+    </span>
+
+      <span class="match-tag tag-difficulty"
+            th:text="${labels.get(t.difficulty) ?: 'Непозната тежина'}">
+    </span>
+
+      <span class="match-tag tag-duration"
+            th:text="|${t.estimatedMonths ?: '—'} мес.|">
+    </span>
+
+    </div>
+
+    <div th:replace="~{guide::score(${s})}"></div>
+
+    <div class="match-actions match-topic-actions">
+
+      <th:block th:if="${!topicMentors.get(t.id).empty}">
+
+        <strong class="match-related-label">
+          Поврзани професори:
+        </strong>
+
+        <a class="outline"
+           th:each="rec:${topicMentors.get(t.id)}"
+           th:href="|/mentors/${rec.mentor.id}|"
+           th:text="${c.users.get(rec.mentor.id).name()}">
+        </a>
+
+      </th:block>
+
+      <a class="outline"
+         th:href="|/topics/${t.id}|">
+        Погледни тема →
+      </a>
+
+      <a class="primary"
+         th:if="${c.canApply(t)}"
+         th:href="|/student/topics/${t.id}/apply|">
+        Аплицирај
+      </a>
+
+      <form th:if="${c.me==null or c.role('STUDENT')}"
+            method="post"
+            th:action="@{/thesis-builder/start}">
+
+        <input type="hidden"
+               name="topic"
+               th:value="${t.id}">
+
+        <button type="submit" class="outline">
+          Адаптирај како сопствен предлог
+        </button>
+
+      </form>
+
+      <label class="match-compare">
+        <input type="checkbox"
+               class="pick"
+               th:value="${t.id}">
+        Спореди
+      </label>
+
+    </div>
+
+  </article>
+
+  <p th:if="${!all and totalMatches>5}">
+    <a class="outline"
+       th:href="@{/thesis-match/results(all=true,topic=${param.topic!=null?param.topic[0]:null})}">
+      Прикажи ги сите резултати
+    </a>
+  </p>
+
+  <section id="similar">
+    <div th:replace="~{guide::suggestions}"></div>
+  </section>
+
+  <a href="/thesis-builder">Создај сопствена тема →</a>
+
+  <div th:replace="~{parts::compare}"></div>
+
+</div>

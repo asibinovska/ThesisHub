@@ -1,0 +1,17 @@
+<div th:fragment="body">
+    <form class="box paper stack" method="post" th:action="@{${path}}">
+        <h2>Најава</h2>
+        <div class="alert alert-danger" th:if="${param.error!=null}">Неточни податоци или недостапна сметка.</div>
+        <label>Електронска адреса *<input type="email" name="username" maxlength="3000" required
+                                          th:value="${old!=null and old.containsKey('username')?old['username']:''}">
+        </label>
+        <label>Лозинка *<input type="password" name="password" maxlength="72" required minlength="8">
+        </label>
+        <button type="button" class="showPass">Прикажи лозинка</button>
+        <a href="/register">Немаш корисничка сметка? Регистрирај се</a>
+        <div class="line">
+            <button class="primary">Најави се</button>
+            <a href="/">Откажи</a>
+        </div>
+    </form>
+</div>

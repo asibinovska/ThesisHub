@@ -1,0 +1,16 @@
+<div th:fragment="body">
+    <div class="line"><a href="/mentor/agreements">Сите</a><a href="?status=ACTIVE">Активни</a><a
+            href="?status=COMPLETED">Завршени</a><a href="?status=CANCELLED">Откажани</a></div>
+    <h1>Првични согласности</h1>
+    <p>Интерна евиденција без влијание врз официјалната постапка на ФИНКИ.</p>
+    <p th:if="${inbox.empty}">Нема првични согласности.</p>
+    <article class="box" th:each="r:${inbox}"><span th:if="${c.role('STUDENT')}"
+                                                    th:text="${c.users[c.canonical(r.mentorId)].name()}"></span>
+        <span th:if="${c.role('MENTOR')}">[[${c.users[r.studentId].name()}]] · [[${c.students[r.studentId].studentIndex}]] · [[${c.students[r.studentId].program}]]</span>
+        <h3><a th:href="|${c.base()}/requests/${r.id}|">[[${c.title(r)}]]</a>
+        </h3>
+        <div class="line">[[${#temporals.format(r.decided,'dd.MM.yyyy')}]]<span
+                th:replace="~{parts::badge(${r.agreement})}"></span>
+        </div>
+    </article>
+</div>

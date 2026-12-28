@@ -1,0 +1,50 @@
+<div th:fragment="body" class="guide">
+    <small>THESIS MATCH · ОКОЛУ 2 МИНУТИ</small>
+    <h1>Која тема ти одговара?</h1>
+    <form id="match" class="box" method="post" th:action="@{/thesis-match}">
+        <input th:if="${focusTopic!=null}" type="hidden" name="topic" th:value="${focusTopic}">
+        <div class="line"><b id="counter"></b><span>Интереси · Искуство · Тип · Време · Предизвик</span></div>
+        <progress max="5" value="1"></progress>
+        <section><h2>Кои области те интересираат?</h2>
+            <p>Избери од една до три области.</p>
+            <div class="grid"><label class="choice" th:each="ar,i:${c.topicAreas()}"><input type="checkbox" name="area"
+                                                                                            th:value="${ar.id}"
+                                                                                            th:checked="${chosen.contains(ar.id.toString())}"><img
+                    width="24" alt="" th:src="${i.index%2==0?'/book.svg':'/cap.svg'}"><span><b>[[${ar.name}]]</b><small>[[${ar.description}]]</small></span></label>
+            </div>
+        </section>
+        <section hidden><h2>Со кои технологии имаш искуство?</h2>
+            <div th:replace="~{guide::tools('match')}"></div>
+        </section>
+        <section hidden><h2>Каква дипломска работа посакуваш?</h2>
+            <div class="grid two"><label class="choice"
+                                         th:each="k,i:${ {'PRACTICAL','RESEARCH','THEORETICAL','MIXED','ANY'} }"><input
+                    type="radio" name="kind" th:value="${k}"
+                    th:checked="${a['kind']==k}"><span><b>[[${labels.get(k)}]]</b><small
+                    th:text="${ {'Изработка и тестирање на решение','Експерименти и анализа на податоци','Преглед и споредба на научни трудови','Развој со истражување','Сите типови се соодветни'}[i.index]}"></small></span></label>
+            </div>
+        </section>
+        <section hidden><h2>Колку време имаш?</h2>
+            <p>Ја користиме горната граница. Над 6 месеци времето е флексибилно и не се бодува.</p>
+            <div class="grid two"><label class="choice" th:each="k,i:${ {'2','4','6','FLEX','ANY'} }"><input
+                    type="radio" name="time" th:value="${k}" th:checked="${a['time']==k}"><span
+                    th:text="${ {'До 2 месеци','Од 2 до 4 месеци','Од 4 до 6 месеци','Повеќе од 6 месеци','Без претпочитање'}[i.index]}"></span></label>
+            </div>
+        </section>
+        <section hidden><h2>Каков предизвик бараш?</h2>
+            <div class="grid two"><label class="choice" th:each="k,i:${ {'BEGINNER','INTERMEDIATE','ADVANCED','ANY'} }"><input
+                    type="radio" name="level" th:value="${k}" th:checked="${a['level']==k}"><span
+                    th:text="${ {'Позната област · почетно ниво','Надградба на знаењата · средно ниво','Нова област · напредно ниво','Без претпочитање'}[i.index]}"></span></label>
+            </div>
+        </section>
+        <section hidden><h2>Провери ги одговорите</h2>
+            <div id="answers"></div>
+        </section>
+        <p role="alert"></p>
+        <div class="line">
+            <button type="button" id="prev">Назад</button>
+            <button type="button" class="primary" id="next">Продолжи →</button>
+            <button class="primary" hidden id="finish">Прикажи препораки</button>
+        </div>
+    </form>
+</div>

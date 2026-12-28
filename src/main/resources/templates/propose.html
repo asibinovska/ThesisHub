@@ -1,0 +1,41 @@
+<div th:fragment="body">
+    <p>Ментор · [[${c.users[m.id].name()}]]</p>
+    <th:block th:if="${c.open(m.id) and c.active(c.id())==null}">
+        <form class="box paper stack" method="post" th:action="@{${path}}">
+            <h2>Предложи сопствена дипломска тема</h2>
+            <input type="hidden" name="key" th:value="${m.id}">
+            <p>Опиши го проблемот и како ќе го провериш резултатот. При прифаќање, описот на темата станува јавен.
+                Изостави лични податоци.</p>
+            <label>Наслов на предложената тема *<input type="text" name="title" maxlength="3000" required
+                                                       th:value="${old!=null and old.containsKey('title')?old['title']:''}">
+            </label>
+            <label>Академска област *<select name="area" required>
+                <option value="">Избери област</option>
+                <option th:each="a:${c.options()}" th:value="${a.id}"
+                        th:selected="${a.id.toString()==(old!=null?old['area']:'')}" th:text="${a.name}"></option>
+            </select>
+            </label>
+            <label>Опис на проблемот и идејата *<textarea rows="3" name="description" maxlength="3000" required
+                                                          th:text="${old!=null and old.containsKey('description')?old['description']:''}"></textarea>
+            </label>
+            <label>Цел на дипломската работа *<textarea rows="3" name="objective" maxlength="3000" required
+                                                        th:text="${old!=null and old.containsKey('objective')?old['objective']:''}"></textarea>
+            </label>
+            <label>Предложени технологии (одделени со запирка)<input type="text" name="tech" maxlength="3000"
+                                                                     th:value="${old!=null and old.containsKey('tech')?old['tech']:''}">
+            </label>
+            <label>Очекувани резултати *<textarea rows="3" name="outcome" maxlength="3000" required
+                                                  th:text="${old!=null and old.containsKey('outcome')?old['outcome']:''}"></textarea>
+            </label>
+            <label>Дополнителен коментар<textarea rows="3" name="note" maxlength="3000"
+                                                  th:text="${old!=null and old.containsKey('note')?old['note']:''}"></textarea>
+            </label>
+            <div class="line">
+                <button name="action" value="propose" data-confirm="true" class="primary">Испрати предлог</button>
+                <a href="/dashboard">Откажи</a>
+            </div>
+        </form>
+    </th:block>
+    <p th:unless="${c.open(m.id) and c.active(c.id())==null}">Не е можно ново барање. <a href="/student/requests">Мои
+        барања</a></p>
+</div>

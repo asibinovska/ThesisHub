@@ -1,0 +1,22 @@
+<div th:fragment="body">
+    <article class="box"><small>[[${labels[u.role]}]]</small>
+        <h1>[[${u.name()}]]</h1>
+        <p>[[${u.email}]]</p>
+        <p th:if="${s!=null}">[[${s.studentIndex}]] · [[${s.program}]]</p><a
+                th:if="${m!=null and u.active and m.profileId==null}" th:href="|/mentors/${c.canonical(u.id)}|">Профил
+            на менторот</a> <a th:href="|/admin/users/${u.id}/edit|">Уреди</a>
+        <form class="stack" method="post" th:action="@{${path}}"
+              th:if="${m!=null and !m.sample and m.source==null and m.profileId==null}">
+            <input type="hidden" name="key" th:value="${u.id}">
+            <label>Поврзи со потврден јавен профил<select required name="profile">
+                <option value="">Избери по проверка на идентитетот</option>
+                <option th:each="person:${c.professors()}" th:value="${person.id}"
+                        th:text="${c.users[person.id].name()}"></option>
+            </select></label>
+            <button class="primary" name="action" value="linkProfile"
+                    data-confirm="Потврден е идентитетот на менторот?">Поврзи профил
+            </button>
+        </form>
+        <a th:if="${m!=null and m.profileId!=null}" th:href="|/mentors/${m.profileId}|">Поврзан академски профил</a>
+    </article>
+</div>

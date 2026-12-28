@@ -1,0 +1,23 @@
+<div th:fragment="body" class="guide">
+    <div class="call"><small>THESIS BUILDER</small>
+        <h1>Од идеја до дипломска тема</h1>
+        <p>Дефинирај го проблемот, испланирај го решението и подготви предлог што можеш да го споделиш со ментор.</p>
+        <p th:if="${c.me==null}">Како гостин имаш еден привремен нацрт во сесијата. За трајно зачувување најави се.</p>
+        <form method="post" th:action="@{/thesis-builder/start}" class="line">
+            <input th:if="${mentor!=null}" type="hidden" name="mentor" th:value="${mentor}">
+            <label th:if="${fromMatch}"><input type="checkbox" checked name="transfer" value="true"> Пренеси ги
+                областите, технологиите, типот и рокот од Thesis Match</label>
+            <button class="primary" th:attr="data-confirm=${c.me==null and latest!=null?'yes':null}">[[${c.me==null and
+                latest!=null?'Замени го привремениот нацрт':'Започни со создавање'}]]
+            </button>
+        </form>
+    </div>
+    <div class="grid">
+        <div class="box"
+             th:each="s,i:${ {'Дефинирај ја идејата','Објасни го проблемот','Испланирај ги решението и целите','Определи ги резултатите','Прегледај го предлогот','Избери ментор'} }">
+            <small>0[[${i.count}]]</small>
+            <h3>[[${s}]]</h3></div>
+    </div>
+    <div class="box line" th:if="${latest!=null}">[[${latest.name()}]]<a th:href="|/thesis-builder/${latest.id}|">Продолжи
+        со зачуван нацрт →</a></div>
+    <a href="/student/requests" th:if="${c.me!=null}">Мои барања</a></div>

@@ -1,0 +1,44 @@
+<div th:fragment="body">
+    <h1>Корисници</h1><a class="primary" href="/admin/users/new">Креирај менторска сметка</a>
+    <form class="box filters">
+        <div th:replace="~{parts::search}">
+        </div>
+        <label>Улога<select name="kind">
+            <option value="">Сите</option>
+            <option value="STUDENT" th:selected="${param.kind!=null and param.kind[0]=='STUDENT'}">Студент</option>
+            <option value="MENTOR" th:selected="${param.kind!=null and param.kind[0]=='MENTOR'}">Ментор</option>
+            <option value="ADMIN" th:selected="${param.kind!=null and param.kind[0]=='ADMIN'}">Администратор</option>
+        </select>
+        </label>
+        <label>Статус<select name="status">
+            <option value="">Сите</option>
+            <option value="true" th:selected="${param.status!=null and param.status[0]=='true'}">Активни</option>
+            <option value="false" th:selected="${param.status!=null and param.status[0]=='false'}">Неактивни</option>
+        </select>
+        </label>
+        <button class="primary">Примени филтри</button>
+        <a th:href="${path}">Исчисти филтри</a>
+    </form>
+    <p th:if="${total==0}">Нема корисници.</p>
+    <article class="box rowitem" th:each="u:${rows}">
+        <div><small>[[${labels[u.role]}]] · [[${#temporals.format(u.created,'dd.MM.yyyy')}]] ·
+            [[${u.active?'Активен':'Неактивен'}]]</small>
+            <h3>[[${u.name()}]]</h3>[[${u.email}]]
+        </div>
+        <div class="line"><a th:href="|/admin/users/${u.id}|">Преглед</a><a
+                th:href="|/admin/users/${u.id}/edit|">Уреди</a>
+            <th:block th:if="${!u.id.equals(c.id()) and !c.busy(u.id)}">
+                <form th:if="${!u.active}" method="post" th:action="@{${path}}">
+                    <input type="hidden" name="key" th:value="${u.id}">
+                    <button name="action" value="toggleUser" data-confirm="true" class="primary">Активирај</button>
+                </form>
+                <form th:if="${u.active}" method="post" th:action="@{${path}}">
+                    <input type="hidden" name="key" th:value="${u.id}">
+                    <button name="action" value="toggleUser" data-confirm="true" class="primary">Деактивирај</button>
+                </form>
+            </th:block>
+        </div>
+    </article>
+    <div th:replace="~{parts::pager}">
+    </div>
+</div>

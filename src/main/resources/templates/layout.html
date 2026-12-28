@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="mk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>ThesisHub · Дипломски теми и ментори</title>
+    <link rel="icon" href="/favicon.svg">
+    <link rel="stylesheet" href="/bootstrap.css">
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/app.js"></script>
+    <link rel="stylesheet" href="/guide.css">
+    <script defer src="/guide.js"></script>
+</head>
+<body>
+<header>
+    <div class="wrap line">
+        <a href="/"><img src="/logo.svg" width="164" alt="ThesisHub"></a>
+        <button class="mobile" aria-controls="nav" aria-expanded="false">☰ Мени</button>
+        <nav id="nav">
+            <a href="/">Почетна</a><a href="/topics">Дипломски теми</a><a href="/mentors">Ментори</a><a
+                href="/thesis-match">Thesis Match</a><a href="/about">За платформата</a>
+            <span class="push"></span>
+            <th:block th:if="${c.me==null}"><a href="/login">Најава</a><a class="primary"
+                                                                          href="/register">Регистрација</a>
+            </th:block>
+            <th:block th:if="${c.me!=null}"><a href="/dashboard">Моја контролна табла</a>
+                <details>
+                    <summary th:text="${c.me.name()}"></summary>
+                    <div class="box dropdownPanel">
+                        <a th:href="${c.base()+'/profile'}">Мој профил</a>
+                        <form method="post" th:action="@{/logout}">
+                            <button>Одјава</button>
+                        </form>
+                    </div>
+                </details>
+            </th:block>
+        </nav>
+    </div>
+</header>
+<main class="wrap">
+    <div th:if="${success}" role="status" class="alert alert-success" th:text="${success}">
+    </div>
+    <div th:if="${problem}" role="alert" tabindex="-1" autofocus class="alert alert-danger" th:text="${problem}">
+    </div>
+    <div th:classappend="${c.me!=null and #strings.startsWith(path,c.base()+'/')}?'split'">
+        <aside class="box menu" th:if="${c.me!=null and #strings.startsWith(path,c.base()+'/')}">
+            <small th:text="${labels[c.me.role]}"></small>
+            <a th:href="${c.base()+'/dashboard'}">Преглед</a>
+            <th:block th:if="${c.role('STUDENT')}"><a href="/thesis-match/results">Мои препораки</a><a
+                    href="/student/requests">Мои барања</a>
+            </th:block>
+            <th:block th:if="${c.role('MENTOR')}"><a href="/mentor/topics">Мои теми</a><a href="/mentor/requests">Студентски
+                предлози</a><a href="/mentor/agreements">Согласности</a>
+            </th:block>
+            <th:block th:if="${c.role('ADMIN')}"><a href="/admin/users">Корисници</a><a href="/admin/catalog">Академски
+                каталог</a>
+            </th:block>
+            <a th:unless="${c.role('ADMIN')}" th:href="${c.base()+'/profile'}">Мој профил</a>
+        </aside>
+        <div class="content">
+            <th:block th:replace="~{${page} :: body}"/>
+        </div>
+    </div>
+</main>
+<footer>
+    <div class="wrap">
+        <div class="line"><img src="/logo.svg" width="144" alt="ThesisHub"><a href="/topics">Теми</a><a href="/mentors">Ментори</a><a
+                href="https://finki.ukim.mk/">ФИНКИ ↗</a><a href="https://finki.ukim.mk/procedura-za-diplomska-rabota/">Постапка
+            за дипломска работа ↗</a><span class="push"></span>Ангела Сибиновска · 233033
+        </div>
+        <p>ThesisHub е независен студентски проект инспириран од академската средина на ФИНКИ и не претставува
+            официјален информациски систем на факултетот.</p>
+        Јавни академски профили · Илустративни идеи на ThesisHub
+    </div>
+</footer>
+<dialog id="th-confirm"
+        class="th-confirm-dialog"
+        aria-labelledby="th-confirm-title"
+        aria-describedby="th-confirm-message">
+
+    <form method="dialog" class="th-confirm-body">
+
+        <div class="th-confirm-heading">
+
+            <span class="th-confirm-symbol"
+                  aria-hidden="true">?</span>
+
+            <h2 id="th-confirm-title">
+                Потврда на операцијата
+            </h2>
+
+        </div>
+
+        <p id="th-confirm-message"></p>
+
+        <div class="th-confirm-actions">
+
+            <button type="submit"
+                    value="cancel"
+                    class="outline"
+                    autofocus>
+                Откажи
+            </button>
+
+            <button type="submit"
+                    value="confirm"
+                    class="primary">
+                Потврди
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+</body>
+</html>

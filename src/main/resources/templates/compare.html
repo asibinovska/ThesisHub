@@ -1,0 +1,59 @@
+<div th:fragment="body">
+    <h1>Споредба на дипломски теми</h1><a href="/topics">← Дипломски теми</a>
+    <span hidden th:each="t:${selection}" th:attr="data-selected-topic=${t.id}"></span>
+    <p th:if="${selection.size()<2}">Избери две или три објавени теми од каталогот.</p>
+    <div class="scroll" th:if="${selection.size()>=2}">
+        <table class="table">
+            <tr>
+                <th>Наслов</th>
+                <td th:each="t:${selection}" th:text="${t.title}"></td>
+            </tr>
+            <tr>
+                <th>Авторство</th>
+                <td th:each="t:${selection}"
+                    th:text="${t.idea()?'Идеја на ThesisHub':c.users[c.canonical(t.mentorId)].name()}"></td>
+            </tr>
+            <tr>
+                <th>Академска област</th>
+                <td th:each="t:${selection}" th:text="${c.areas[t.areaId].name}"></td>
+            </tr>
+            <tr>
+                <th>Тежина и рок</th>
+                <td th:each="t:${selection}">[[${labels.get(t.difficulty)}]] · [[${t.estimatedMonths?:'—'}]] мес.</td>
+            </tr>
+            <tr>
+                <th>Тип на тема</th>
+                <td th:each="t:${selection}" th:text="${labels[t.kind]}"></td>
+            </tr>
+            <tr>
+                <th>Потребни предзнаења</th>
+                <td th:each="t:${selection}" th:text="${t.requirements}"></td>
+            </tr>
+            <tr>
+                <th>Технологии</th>
+                <td th:each="t:${selection}" th:text="${t.tech}"></td>
+            </tr>
+            <tr>
+                <th>Цел на темата</th>
+                <td th:each="t:${selection}" th:text="${t.objective}"></td>
+            </tr>
+            <tr>
+                <th>Очекувани резултати</th>
+                <td th:each="t:${selection}" th:text="${t.outcome}"></td>
+            </tr>
+            <tr>
+                <th>Потекло / статус</th>
+                <td th:each="t:${selection}" th:text="${labels[t.status]}"></td>
+            </tr>
+            <tr>
+                <th>Избор</th>
+                <td th:each="t:${selection}"><a th:href="|/topics/${t.id}|">Повеќе детали</a><a class="primary"
+                                                                                                th:if="${c.canApply(t)}"
+                                                                                                th:href="|/student/topics/${t.id}/apply|">Аплицирај
+                    за објавена тема</a>
+                    <button type="button" th:attr="data-remove=${t.id}">Отстрани од споредба</button>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>

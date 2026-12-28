@@ -1,0 +1,24 @@
+<div th:fragment="body">
+    <div class="line"><h1>Мои нацрти</h1><a class="primary" href="/thesis-builder">Нов предлог</a></div>
+    <p th:if="${drafts.empty}">Тука ќе се појават твоите идеи.</p>
+    <article class="box" th:each="d:${drafts}" th:with="url=|/thesis-builder/${d.id}|">
+        <small>[[${#temporals.format(d.updated,'dd.MM.yyyy HH:mm')}]] · [[${d.requestId==null?'Нацрт':'Испратен'}]] ·
+            Чекор [[${d.step}]] од 3 · [[${d.percent()}]]% задолжителни полиња</small>
+        <h3>[[${d.name()}]]</h3>
+        <p th:each="ar:${c.areas.values()}" th:if="${ar.id.toString()==d.answers['area']}">[[${ar.name}]]</p>
+        <div class="line"><a th:href="${url}">[[${d.requestId==null?'Продолжи со уредување':'Види барање'}]]</a><a
+                th:if="${d.requestId==null}" th:href="|${url}?step=3|">Преглед</a><a th:href="|${url}/pdf|">Преземи
+            PDF</a></div>
+        <details th:if="${d.requestId==null}">
+            <summary>Преименувај или избриши</summary>
+            <form method="post" th:action="@{${url}}" class="line"><input type="hidden" name="n"
+                                                                          th:value="${d.step}"><input type="hidden"
+                                                                                                      name="revision"
+                                                                                                      th:value="${d.revision}"><input
+                    name="title" aria-label="Нов наслов" maxlength="250" th:value="${d.name()}">
+                <button name="op" value="rename">Преименувај</button>
+                <button name="op" value="delete" data-confirm="yes">Избриши нацрт</button>
+            </form>
+        </details>
+    </article>
+</div>

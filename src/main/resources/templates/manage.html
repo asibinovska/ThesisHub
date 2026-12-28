@@ -1,0 +1,28 @@
+<div th:fragment="body">
+    <h1>Мои теми</h1><a href="/mentor/topics/new" class="primary">Нова дипломска тема</a>
+    <p th:if="${own.empty}">Немаш креирано теми.</p>
+    <article th:each="t:${own}" class="box rowitem">
+        <div>
+            <small>[[${c.areas[t.areaId].name}]] · [[${labels[t.kind]}]] <span th:if="${t.published!=null}">· [[${#temporals.format(t.published,'dd.MM.yyyy')}]]</span></small>
+            <h3>[[${t.title}]]</h3>Апликации во тек · [[${c.pending(t.id)}]]
+        </div>
+        <div class="line"><span th:replace="~{parts::badge(${t.status})}"></span><a th:href="|/mentor/topics/${t.id}|">Преглед</a>
+            <a th:if="${t.editable() and c.pending(t.id)==0}" th:href="|/mentor/topics/${t.id}/edit|">Уреди</a>
+            <form th:if="${t.status=='DRAFT'}" method="post" th:action="@{${path}}">
+                <input type="hidden" name="key" th:value="${t.id}"><input type="hidden" name="version"
+                                                                          th:value="${t.version}">
+                <button name="action" value="publish" data-confirm="true" class="primary">Објави</button>
+            </form>
+            <form th:if="${t.editable()}" method="post" th:action="@{${path}}">
+                <input type="hidden" name="key" th:value="${t.id}"><input type="hidden" name="version"
+                                                                          th:value="${t.version}">
+                <label th:if="${c.pending(t.id)>0}">Причина за затворање на [[${c.pending(t.id)}]] барања<input
+                        name="reason" required maxlength="3000"></label>
+                <button name="action" value="archive"
+                        th:attr="data-confirm=|Ќе се затворат ${c.pending(t.id)} барања со причина „Темата е архивирана“. Нема автоматско враќање. Продолжи?|"
+                        class="primary">Архивирај
+                </button>
+            </form>
+        </div>
+    </article>
+</div>

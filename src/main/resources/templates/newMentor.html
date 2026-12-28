@@ -1,0 +1,31 @@
+<div th:fragment="body">
+    <form class="box paper stack" method="post" th:action="@{${path}}">
+        <h2>Креирај менторска сметка</h2>
+        <label>Име *<input type="text" name="first" maxlength="3000" required
+                           th:value="${old!=null and old.containsKey('first')?old['first']:''}">
+        </label>
+        <label>Презиме *<input type="text" name="last" maxlength="3000" required
+                               th:value="${old!=null and old.containsKey('last')?old['last']:''}">
+        </label>
+        <label>Електронска адреса *<input type="email" name="email" maxlength="3000" required
+                                          th:value="${old!=null and old.containsKey('email')?old['email']:''}">
+        </label>
+        <label>Академска титула *<input type="text" name="degree" maxlength="3000" required
+                                        th:value="${old!=null and old.containsKey('degree')?old['degree']:m.degree}">
+        </label>
+        <fieldset>
+            <legend>Академски области *</legend>
+            <label class="inline" th:each="a:${c.options()}">
+                <input type="checkbox" name="areas" th:value="${a.id}"
+                       th:checked="${checkedAreas!=null?checkedAreas.contains(a.id.toString()):m.has(a.id)}">
+                [[${a.name}]]</label>
+        </fieldset>
+        <label>Лозинка *<input type="password" name="password" maxlength="72" required minlength="8">
+        </label>
+        <button type="button" class="showPass">Прикажи лозинка</button>
+        <div class="line">
+            <button name="action" value="newMentor" class="primary">Креирај сметка</button>
+            <a href="/admin/users">Откажи</a>
+        </div>
+    </form>
+</div>
