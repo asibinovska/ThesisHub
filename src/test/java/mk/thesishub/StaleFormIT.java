@@ -77,6 +77,26 @@ class StaleFormIT extends WebFlowIT {
   }
 
   @Test
+  void publishingATopicThatAlreadyReceivedAnApplicationReturnsToTheTopicList() throws Exception {
+    var stored = db.queryForMap("select * from topics where id=1");
+    String page = submitAndFollow(2, "MENTOR", "/mentor/topics/1/edit", "action", "savePublish", "key", "1",
+        "version", "-1", "title", "Стар нацрт", "area", "1");
+    assertTrue(page.contains("Темата во меѓувреме е изменета."), "Недостига порака");
+    assertEquals(stored, db.queryForMap("select * from topics where id=1"));
+  }
+
+  @Test
+  void savingATopicArchivedInAnotherTabReturnsToTheTopicList() throws Exception {
+    db.update("update topics set status='ARCHIVED' where id=2");
+    em.clear();
+    var stored = db.queryForMap("select * from topics where id=2");
+    String page = submitAndFollow(2, "MENTOR", "/mentor/topics/2/edit", "action", "save", "key", "2",
+        "version", stored.get("version").toString(), "title", "Стар наслов", "area", "1");
+    assertTrue(page.contains("Темата во меѓувреме е изменета."), "Недостига порака");
+    assertEquals(stored, db.queryForMap("select * from topics where id=2"));
+  }
+
+  @Test
   void savingAnOutdatedTopicFormKeepsTheNewerVersion() throws Exception {
     db.update("update topics set version=version+1, title='Понова верзија' where id=2");
     em.clear();

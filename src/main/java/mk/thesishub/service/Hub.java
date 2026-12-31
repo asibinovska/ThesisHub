@@ -203,9 +203,11 @@ public class Hub {
       t.mentorId = c.id();
       t.status = "DRAFT";
     }
+    String stale = "Темата во меѓувреме е изменета. Провери ја пред да продолжиш.";
+    check(!"ARCHIVED".equals(t.status), stale);
     allow(t.editable());
     if (key != null)
-      check(Long.toString(t.version).equals(f.get("version")), "Темата во меѓувреме е изменета. Провери ја пред да продолжиш.");
+      check(Long.toString(t.version).equals(f.get("version")), stale);
 
     if (action.equals("archive")) {
       String reason = c.pending(t.id)>0 ? f.required("reason") : f.get("reason");

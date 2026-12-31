@@ -532,7 +532,7 @@ public class Pages {
     if (topic == null) return path;
     if (action.equals("apply") && !("AVAILABLE".equals(topic.status) && c.open(topic.mentorId)))
       return c.publicTopic(topic) ? "/topics/" + key : "/topics";
-    if (action.equals("save") && (!topic.editable() || c.pending(key) > 0)) return "/mentor/topics";
+    if (Set.of("save", "savePublish").contains(action) && (!topic.editable() || c.pending(key) > 0)) return "/mentor/topics";
     return path;
   }
 }

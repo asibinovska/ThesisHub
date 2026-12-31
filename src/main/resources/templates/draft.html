@@ -17,7 +17,7 @@
     <p th:if="${a.containsKey('sourceTopic')}">Предлогот е започнат од каталогот на ThesisHub ·
         №[[${a.get('sourceTopic')}]] · [[${sourceTitle}]]. Изворната тема не се резервира. За објавена тема измени го
         насловот или образложи го својот пристап во мотивацијата.</p>
-    <p class="topic-note" th:if="${correction!=null}"><strong>Повратна информација</strong> · [[${correction}]]</p>
+    <p class="topic-note multiline" th:if="${correction!=null}"><strong>Повратна информација</strong> · [[${correction}]]</p>
     <form id="draft"
           class="box stack builder-form"
           th:classappend="${n==3 ? 'builder-form-preview' : ''}"

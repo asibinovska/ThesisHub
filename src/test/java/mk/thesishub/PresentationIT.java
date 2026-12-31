@@ -152,4 +152,12 @@ class PresentationIT extends WebFlowIT {
   void pagerMarksTheCurrentPage() throws Exception {
     assertEquals(1, count(guest("/topics?p=2"), "aria-current=\"page\""));
   }
+
+  @Test
+  void mentorFeedbackKeepsItsLineBreaksInTheDraft() throws Exception {
+    act(2, "MENTOR", 13, "review");
+    act(2, "MENTOR", 13, "correct", "feedback", "Прво\nВторо");
+    String draft = value("select id::text from thesis_drafts where request_id=13");
+    assertTrue(page(12, "STUDENT", "/thesis-builder/" + draft).matches("(?s).*<p class=\"topic-note multiline\">[^\n]*Прво\nВторо</p>.*"));
+  }
 }
