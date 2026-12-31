@@ -41,6 +41,7 @@ src/main/resources/
 src/test/java/mk/thesishub/      unit (*Test), интеграциски и UI тестови (*IT)
 .github/workflows/ci.yml        Maven verify на GitHub Actions
 docs/design/before/               почетни слики од екран (не ги менувај)
+docs/design/prototypes/           дизајн-прототипи; не се дел од апликацијата и не се копираат директно
 ```
 
 ## 4. Команди
