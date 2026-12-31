@@ -15,6 +15,10 @@ abstract class IsolatedDatabaseIT {
     registry.add("spring.datasource.hikari.jdbc-url", database::url);
     registry.add("spring.datasource.hikari.username", database::username);
     registry.add("spring.datasource.hikari.password", database::password);
+    // Spring keeps every test context open; ten idle connections each would exceed PostgreSQL's limit of 100.
+    registry.add("spring.datasource.hikari.minimum-idle", () -> 0);
+    registry.add("spring.datasource.hikari.maximum-pool-size", () -> 6);
+    registry.add("spring.datasource.hikari.idle-timeout", () -> 10_000);
     registry.add("spring.flyway.url", database::url);
     registry.add("spring.flyway.user", database::username);
     registry.add("spring.flyway.password", database::password);
