@@ -26,6 +26,9 @@ class RouteScanIT extends IsolatedDatabaseIT {
   @Autowired MockMvc mvc;
   @Autowired Hub hub;
   static final Pattern LINK=Pattern.compile("<a\\b[^>]*?\\bhref=\"(/(?!/)[^\"]*)\"",Pattern.CASE_INSENSITIVE);
+  static final Pattern INTERNAL=Pattern.compile("\\b(PENDING|SUBMITTED|UNDER_REVIEW|REVISION_REQUESTED|ACCEPTED|REJECTED"
+      +"|WITHDRAWN|CLOSED|ACTIVE|COMPLETED|CANCELLED|AVAILABLE|ASSIGNED|ARCHIVED|DRAFT|IDEA|OFFICIAL|PRACTICAL|RESEARCH"
+      +"|THEORETICAL|MIXED|BEGINNER|INTERMEDIATE|ADVANCED|STUDENT|MENTOR|ADMIN|TOPIC_APPLICATION|CUSTOM_PROPOSAL)\\b|Миграција V\\d+");
   @Test void guest() throws Exception {
     var catalog=hub.read(null);
     var roots=new ArrayList<>(List.of("/","/about","/topics","/mentors","/login","/register",
@@ -76,6 +79,10 @@ class RouteScanIT extends IsolatedDatabaseIT {
           }
           String html=response.getContentAsString(StandardCharsets.UTF_8);
           if(!html.contains("<main") || html.contains("Whitelabel Error Page"))errors.add(path+" invalid layout");
+          // Internal codes belong in attributes and values, never in the text a person reads.
+          String text=html.replaceAll("(?s)<script.*?</script>|<style.*?</style>|<[^>]+>"," ");
+          var internal=INTERNAL.matcher(text);
+          if(internal.find())errors.add(path+" shows internal code "+internal.group());
           if(depth==0){
             var matches=LINK.matcher(html);
             while(matches.find()){

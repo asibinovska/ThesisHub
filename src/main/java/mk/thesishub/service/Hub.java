@@ -427,7 +427,7 @@ public class Hub {
     }
     if (!action.equals("review") && !action.equals("cancel")) r.decided = LocalDateTime.now();
     r.reviewRevision++;
-    event(r, c.id(), message.isBlank()?r.status:message, r.proposal);
+    event(r, c.id(), message.isBlank() ? DraftService.describe(r.status) : message, r.proposal);
   }
 
   protected void loadConflicts(Catalog c, Long key) {

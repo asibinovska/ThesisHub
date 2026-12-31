@@ -229,7 +229,12 @@ public class DraftService {
   }
 
   private String officialSource(String value) {
-    var uri = java.net.URI.create(value);
+    java.net.URI uri;
+    try {
+      uri = new java.net.URI(value);
+    } catch (java.net.URISyntaxException e) {
+      throw new IllegalArgumentException("Внеси конкретен HTTPS извор од ФИНКИ.");
+    }
     String host = Objects.toString(uri.getHost(), "").toLowerCase(Locale.ROOT);
     check("https".equalsIgnoreCase(uri.getScheme()) && uri.getUserInfo() == null && uri.getPort() == -1
           && (host.equals("finki.ukim.mk") || host.endsWith(".finki.ukim.mk"))
@@ -301,9 +306,26 @@ public class DraftService {
   }
 
   public List<Map<String, Object>> history(Long requestId) {
-    return db.queryForList(
+    var events = db.queryForList(
         "select actor_id,status,to_char(occurred, 'DD.MM.YYYY HH24:MI') as occurred,message,snapshot from proposal_events where request_id=? order by id",
         requestId);
+    events.forEach(event -> event.computeIfPresent("message", (key, text) -> readable(text.toString())));
+    return events;
+  }
+
+  // Older rows stored an internal status or a migration note. The rows themselves stay unchanged.
+  private static String readable(String message) {
+    return message.startsWith("Миграција V")
+        ? "Барањето е пренесено од претходната верзија на ThesisHub."
+        : describe(message);
+  }
+
+  static String describe(String status) {
+    return switch (status) {
+      case "UNDER_REVIEW" -> "Менторот започна со разгледување на предлогот.";
+      case "ACCEPTED" -> "Менторот го прифати предлогот.";
+      default -> status;
+    };
   }
 
   public Draft forRequest(Long owner, Long requestId) {

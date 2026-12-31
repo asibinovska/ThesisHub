@@ -1,54 +1,14 @@
 package mk.thesishub;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import java.util.Map;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
 
 /** Two open tabs: the second one submits a form that no longer matches the stored state. */
-@SpringBootTest(properties = {
-    "spring.flyway.schemas=stale_forms", "spring.jpa.properties.hibernate.default_schema=stale_forms",
-    "spring.datasource.hikari.schema=stale_forms", "thesishub.sample-workflows=true"
-})
-@AutoConfigureMockMvc
-@Transactional
-class StaleFormIT extends IsolatedDatabaseIT {
-  @Autowired MockMvc mvc;
-  @Autowired JdbcTemplate db;
-  @Autowired jakarta.persistence.EntityManager em;
-
-  /** Submits a form and opens the page the browser is redirected to, with its flash messages. */
-  private String submitAndFollow(long actor, String role, String url, String... params) throws Exception {
-    var form = post(url).with(user(String.valueOf(actor)).roles(role)).with(csrf());
-    for (int i = 0; i < params.length; i += 2) form.param(params[i], params[i + 1]);
-    var redirect = mvc.perform(form).andExpect(status().is3xxRedirection()).andReturn();
-    em.flush();
-    em.clear();
-    return mvc.perform(get(redirect.getResponse().getRedirectedUrl())
-            .with(user(String.valueOf(actor)).roles(role)).flashAttrs(redirect.getFlashMap()))
-        .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-  }
-
-  private Map<String, Object> request(long id) {
-    return db.queryForMap("select * from requests where id=?", id);
-  }
-
-  private long events(long id) {
-    return db.queryForObject("select count(*) from proposal_events where request_id=?", Long.class, id);
-  }
-
+class StaleFormIT extends WebFlowIT {
   @Test
   @DisplayName("D-01: започнување разгледување од застарен таб")
   void staleReviewStartShowsMessageInsteadOfServerError() throws Exception {
@@ -65,18 +25,6 @@ class StaleFormIT extends IsolatedDatabaseIT {
     assertTrue(page.contains("value=\"accept\""), "Се прикажува тековната состојба");
     assertEquals(stored, request(4));
     assertEquals(history, events(4));
-  }
-
-  private String revision(long id) {
-    em.flush();
-    return request(id).get("review_revision").toString();
-  }
-
-  private void act(long actor, String role, long id, String action, String... more) throws Exception {
-    var params = new java.util.ArrayList<>(java.util.List.of("action", action, "key", String.valueOf(id),
-        "reviewRevision", revision(id)));
-    params.addAll(java.util.List.of(more));
-    submitAndFollow(actor, role, "/" + role.toLowerCase() + "/requests/" + id, params.toArray(String[]::new));
   }
 
   @ParameterizedTest(name = "застарено дејство: {0}")

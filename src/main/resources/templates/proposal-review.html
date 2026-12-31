@@ -107,7 +107,7 @@
         </div>
 
         <div class="agreement-next"
-             th:if="${r.agreement=='ACTIVE'}">
+             th:if="${r.reserves()}">
 
             <h3>Што следува?</h3>
 
@@ -130,7 +130,7 @@
                 Назад кон мојот профил
             </a>
 
-            <a th:if="${r.agreement=='ACTIVE'}"
+            <a th:if="${r.reserves()}"
                class="outline"
                href="https://finki.ukim.mk/procedura-za-diplomska-rabota/"
                target="_blank"
@@ -231,7 +231,7 @@
                 </small>
 
                 <p th:if="${!#strings.isEmpty(event.message)}"
-                   th:text="${event.message == 'UNDER_REVIEW' ? 'Менторот започна со разгледување на предлогот.' : event.message}">
+                   class="multiline" th:text="${event.message}">
                 </p>
 
                 <details th:if="${event.snapshot!=null}">
