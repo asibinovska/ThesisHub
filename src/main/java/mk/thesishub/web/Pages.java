@@ -46,7 +46,7 @@ public class Pages {
              + " Истражувачка|THEORETICAL Теоретска|BEGINNER Почетно|INTERMEDIATE Средно|ADVANCED"
              + " Напредно|ANY Без претпочитање|MIXED Комбинирана|DRAFT Нацрт|AVAILABLE"
              + " Нерезервирана|ASSIGNED Доделена|ARCHIVED Архивирана|TOPIC_APPLICATION Апликација за"
-             + " објавена тема|CUSTOM_PROPOSAL Сопствен предлог|PENDING Во разгледување|ACCEPTED"
+             + " објавена тема|CUSTOM_PROPOSAL Сопствен предлог|PENDING Поднесено|ACCEPTED"
              + " Прифатено|REJECTED Одбиено|WITHDRAWN Повлечено|CLOSED Затворено|ACTIVE"
              + " Активна|COMPLETED Завршена|CANCELLED Откажана")
             .split("\\|")) {
@@ -59,6 +59,28 @@ public class Pages {
     l.put("IDEA", "Илустративна идеја на ThesisHub");
     l.put("OFFICIAL", "Официјално објавена тема");
     return l;
+  }
+
+  static final Map<String, String> TITLES = Map.ofEntries(
+      Map.entry("about", "За платформата"), Map.entry("login", "Најава"),
+      Map.entry("register", "Регистрација"), Map.entry("topics", "Дипломски теми"),
+      Map.entry("detail", "Дипломска тема"), Map.entry("compare", "Споредба на теми"),
+      Map.entry("apply", "Аплицирање за тема"), Map.entry("mentors", "Ментори"),
+      Map.entry("mentor", "Профил на ментор"), Map.entry("match", "Thesis Match"),
+      Map.entry("results", "Препораки од Thesis Match"), Map.entry("builder", "Thesis Builder"),
+      Map.entry("draft", "Подготовка на предлог"), Map.entry("drafts", "Нацрти"),
+      Map.entry("proposal-start", "Избор на тема и ментор"),
+      Map.entry("proposal-review", "Предлог"), Map.entry("dashboard", "Контролна табла"),
+      Map.entry("requests", "Барања"), Map.entry("manage", "Мои теми"),
+      Map.entry("edit", "Уредување тема"), Map.entry("agreements", "Првични согласности"),
+      Map.entry("profile", "Мој профил"), Map.entry("users", "Корисници"),
+      Map.entry("account", "Корисничка сметка"), Map.entry("user", "Уредување сметка"),
+      Map.entry("newMentor", "Нова менторска сметка"), Map.entry("areas", "Академски области"),
+      Map.entry("technologies", "Технологии"), Map.entry("academic-admin", "Академски каталог"));
+
+  @ModelAttribute("titles")
+  Map<String, String> titles() {
+    return TITLES;
   }
 
   private String view(Model model, String page) {

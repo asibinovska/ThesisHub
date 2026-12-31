@@ -22,7 +22,7 @@
         <p th:if="${c.recipient(m.id)!=m.id}"
            th:text="${c.open(c.recipient(m.id))?'Прима барања во ThesisHub':'Приемот на нови барања е паузиран'}"></p>
         <h2>Биографија</h2>
-        <p th:text="${#strings.isEmpty(m.bio)?'Нема објавена биографија.':m.bio}"></p>
+        <p class="multiline" th:text="${#strings.isEmpty(m.bio)?'Нема објавена биографија.':m.bio}"></p>
         <th:block th:if="${m.source==null}">
             <p th:text="${c.open(m.id)?'Прифаќа нови барања':'Менторот моментално не прифаќа нови барања.'}"></p>
 

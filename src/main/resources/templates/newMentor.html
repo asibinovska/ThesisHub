@@ -1,6 +1,6 @@
 <div th:fragment="body">
     <form class="box paper stack" method="post" th:action="@{${path}}">
-        <h2>Креирај менторска сметка</h2>
+        <h1 class="form-title">Креирај менторска сметка</h1>
         <label>Име *<input type="text" name="first" maxlength="3000" required
                            th:value="${old!=null and old.containsKey('first')?old['first']:''}">
         </label>
@@ -20,7 +20,7 @@
                        th:checked="${checkedAreas!=null?checkedAreas.contains(a.id.toString()):m.has(a.id)}">
                 [[${a.name}]]</label>
         </fieldset>
-        <label>Лозинка *<input type="password" name="password" maxlength="72" required minlength="8">
+        <label>Лозинка *<input type="password" name="password" autocomplete="new-password" maxlength="72" required minlength="8">
         </label>
         <button type="button" class="showPass">Прикажи лозинка</button>
         <div class="line">

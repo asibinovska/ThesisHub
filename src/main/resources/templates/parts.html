@@ -1,6 +1,6 @@
 <span th:fragment="badge(code)" class="pill" th:classappend="${code}" th:text="${labels.get(code)}"></span>
-<div th:fragment="pager" class="line pager" th:if="${pages>1}">
-    <a th:each="n:${#numbers.sequence(1,pages)}" th:href="${query+n}" th:classappend="${n==num}?'primary'"
+<div th:fragment="pager" class="line pager" role="navigation" aria-label="Страници" th:if="${pages>1}">
+    <a th:each="n:${#numbers.sequence(1,pages)}" th:href="${query+n}" th:classappend="${n==num}?'primary'" th:attr="aria-current=${n==num?'page':null}"
        th:text="${n}"></a>
 </div>
 <div th:fragment="search">

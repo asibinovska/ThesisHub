@@ -1,6 +1,6 @@
 <div th:fragment="body">
     <p>Ментор · [[${c.users[c.canonical(m.id)].name()}]]</p>
-    <h2>[[${t.title}]]</h2>
+    <h1 class="form-title">[[${t.title}]]</h1>
     <p>[[${t.summary}]]</p>
     <th:block th:if="${c.canApply(t)}">
         <form class="box paper stack" method="post" th:action="@{${path}}">

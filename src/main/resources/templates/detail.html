@@ -33,20 +33,20 @@
         <section class="box topic-info">
             <section class="topic-description">
                 <h2>Опис на темата</h2>
-                <p th:text="${t.description}"></p>
+                <p class="multiline" th:text="${t.description}"></p>
             </section>
             <div class="topic-blocks">
                 <section>
                     <h3>Цел на дипломската работа</h3>
-                    <p th:text="${t.objective}"></p>
+                    <p class="multiline" th:text="${t.objective}"></p>
                 </section>
                 <section>
                     <h3>Очекувани резултати</h3>
-                    <p th:text="${t.outcome}"></p>
+                    <p class="multiline" th:text="${t.outcome}"></p>
                 </section>
                 <section>
                     <h3>Потребни предзнаења</h3>
-                    <p th:text="${t.requirements}"></p>
+                    <p class="multiline" th:text="${t.requirements}"></p>
                 </section>
                 <section th:if="${!#strings.isEmpty(t.tech)}">
                     <h3>Предложени технологии</h3>

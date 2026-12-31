@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>ThesisHub · Дипломски теми и ментори</title>
+    <title th:text="${titles.containsKey(page) ? titles.get(page) + ' · ThesisHub' : 'ThesisHub · Дипломски теми и ментори'}">ThesisHub</title>
     <link rel="icon" href="/favicon.svg">
     <link rel="stylesheet" href="/bootstrap.css">
     <link rel="stylesheet" href="/style.css">
@@ -12,6 +12,7 @@
     <script defer src="/guide.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#content">Премини на содржината</a>
 <header>
     <div class="wrap line">
         <a href="/"><img src="/logo.svg" width="164" alt="ThesisHub"></a>
@@ -57,7 +58,7 @@
             </th:block>
             <a th:unless="${c.role('ADMIN')}" th:href="${c.base()+'/profile'}">Мој профил</a>
         </aside>
-        <div class="content">
+        <div class="content" id="content" tabindex="-1">
             <th:block th:replace="~{${page} :: body}"/>
         </div>
     </div>

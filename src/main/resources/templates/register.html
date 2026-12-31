@@ -1,18 +1,18 @@
 <div th:fragment="body">
     <form class="box paper stack" method="post" th:action="@{${path}}">
-        <h2>Студентска регистрација</h2>
+        <h1 class="form-title">Студентска регистрација</h1>
         <p>Демо-режим без поврзување со ФИНКИ. Користи измислени податоци и лозинка од најмалку 8 знаци.</p>
-        <label>Име *<input type="text" name="first" maxlength="3000" required
+        <label>Име *<input type="text" name="first" autocomplete="given-name" maxlength="3000" required
                            th:value="${old!=null and old.containsKey('first')?old['first']:''}">
         </label>
-        <label>Презиме *<input type="text" name="last" maxlength="3000" required
+        <label>Презиме *<input type="text" name="last" autocomplete="family-name" maxlength="3000" required
                                th:value="${old!=null and old.containsKey('last')?old['last']:''}">
         </label>
         <label>Број на индекс *<input type="text" name="index" maxlength="3000" required
                                       th:value="${old!=null and old.containsKey('index')?old['index']:''}"
                                       pattern="[0-9]{6}" placeholder="Шест цифри">
         </label>
-        <label>Електронска адреса *<input type="email" name="email" maxlength="3000" required
+        <label>Електронска адреса *<input type="email" name="email" autocomplete="email" maxlength="3000" required
                                           th:value="${old!=null and old.containsKey('email')?old['email']:''}">
         </label>
         <label>Студиска програма *<input type="text" name="program" list="programs" maxlength="3000" required
@@ -27,10 +27,10 @@
             <option value="Компјутерски науки"></option>
             <option value="Стручни студии за програмирање"></option>
         </datalist>
-        <label>Лозинка *<input type="password" name="password" maxlength="72" required minlength="8">
+        <label>Лозинка *<input type="password" name="password" autocomplete="new-password" maxlength="72" required minlength="8">
         </label>
         <button type="button" class="showPass">Прикажи лозинка</button>
-        <label>Потврди лозинка *<input type="password" name="confirm" maxlength="72" required minlength="8">
+        <label>Потврди лозинка *<input type="password" name="confirm" autocomplete="new-password" maxlength="72" required minlength="8">
         </label>
         <div class="line">
             <button name="action" value="register" class="primary">Регистрирај се</button>

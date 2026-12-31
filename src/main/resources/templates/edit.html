@@ -1,6 +1,6 @@
 <div th:fragment="body">
     <form class="box paper stack" method="post" th:action="@{${path}}">
-        <h2>Дипломска тема</h2><input type="hidden" name="version" th:value="${t.version}">
+        <h1 class="form-title">Дипломска тема</h1><input type="hidden" name="version" th:value="${t.version}">
         <input type="hidden" name="key" th:value="${t.id}">
         <label>Наслов *<input type="text" name="title" maxlength="250" required
                               th:value="${old!=null and old.containsKey('title')?old['title']:t.title}">

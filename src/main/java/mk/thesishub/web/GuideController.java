@@ -38,6 +38,7 @@ public class GuideController {
         : path.startsWith("/thesis-match") || c.me == null || c.role("STUDENT"));
     m.addAttribute("path", path)
         .addAttribute("labels", pages.labels())
+        .addAttribute("titles", Pages.TITLES)
         .addAttribute("tools", drafts.tools())
         .addAttribute("kinds", KINDS)
         .addAttribute("levels", LEVELS)

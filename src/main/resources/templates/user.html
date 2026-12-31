@@ -1,6 +1,6 @@
 <div th:fragment="body">
     <form class="box paper stack" method="post" th:action="@{${path}}">
-        <h2>Уреди сметка</h2>
+        <h1 class="form-title">Уреди сметка</h1>
         <input type="hidden" name="key" th:value="${u.id}">
         <label>Име *<input type="text" name="first" maxlength="3000" required
                            th:value="${old!=null and old.containsKey('first')?old['first']:u.firstName}">

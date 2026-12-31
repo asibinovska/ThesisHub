@@ -2,7 +2,7 @@
     <div th:if="${c.role('STUDENT')}" class="line"><a href="/thesis-match">Уреди интереси во Thesis Match</a><a
             href="/thesis-match/results">Мои препораки</a></div>
     <form class="box paper stack" method="post" th:action="@{${path}}">
-        <h2>Мој профил</h2>
+        <h1 class="form-title">Мој профил</h1>
         <p>[[${u.email}]]</p>
         <label>Име *<input type="text" name="first" maxlength="3000" required
                            th:value="${old!=null and old.containsKey('first')?old['first']:u.firstName}">
@@ -56,12 +56,12 @@
     </form>
     <form class="box paper stack" method="post" th:action="@{/password}">
         <h2>Промени лозинка</h2>
-        <label>Тековна лозинка *<input type="password" name="current" maxlength="72" required minlength="8">
+        <label>Тековна лозинка *<input type="password" name="current" autocomplete="current-password" maxlength="72" required minlength="8">
         </label>
-        <label>Нова лозинка *<input type="password" name="password" maxlength="72" required minlength="8">
+        <label>Нова лозинка *<input type="password" name="password" autocomplete="new-password" maxlength="72" required minlength="8">
         </label>
         <button type="button" class="showPass">Прикажи лозинка</button>
-        <label>Потврди лозинка *<input type="password" name="confirm" maxlength="72" required minlength="8">
+        <label>Потврди лозинка *<input type="password" name="confirm" autocomplete="new-password" maxlength="72" required minlength="8">
         </label>
         <div class="line">
             <button name="action" value="password" data-confirm="true" class="primary">Промени лозинка</button>

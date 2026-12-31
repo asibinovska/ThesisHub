@@ -92,9 +92,6 @@
     </span>
 
             </div>
-            Поднесена
-            верзија [[${versions==null?'—':(versions.get(r.id)?:1)}]] ·
-            [[${#temporals.format(r.submittedAt,'dd.MM.yyyy')}]]</small>
             <h3>[[${c.title(r)}]]</h3><span th:if="${c.role('STUDENT')}"
                                             th:text="${c.users[c.canonical(r.mentorId)].name()}"></span>
             <span th:if="${c.role('MENTOR')}">[[${c.users[r.studentId].name()}]] · [[${c.students[r.studentId].studentIndex}]] · [[${c.students[r.studentId].program}]]</span>

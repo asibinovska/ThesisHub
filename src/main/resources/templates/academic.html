@@ -12,11 +12,11 @@
 <div th:fragment="research">
     <small>НАУЧНА РАБОТА И КОНТАКТ</small>
     <h2>Истражувачки интереси</h2>
-    <p th:text="${academic.interests}"></p>
+    <p class="multiline" th:text="${academic.interests}"></p>
 </div>
 <div th:fragment="consultation" class="consult">
     <h3><img src="/calendar.svg" alt=""> Консултации</h3>
-    <p th:text="${academic.hours ?: 'За актуелни термини за консултации, проверете ги официјалните информации на факултетот.'}"></p>
+    <p class="multiline" th:text="${academic.hours ?: 'За актуелни термини за консултации, проверете ги официјалните информации на факултетот.'}"></p>
     <a th:href="${academic.consultationUrl}" target="_blank" rel="noopener noreferrer">Провери ги актуелните термини
         ↗</a>
 </div>

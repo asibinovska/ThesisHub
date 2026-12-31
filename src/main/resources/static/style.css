@@ -118,6 +118,30 @@ h2 {
     margin: 32px 0 18px
 }
 
+/* Наслов на форма: h1 по значење, со изглед на h2. */
+.form-title {
+    font-size: 24px;
+    margin: 32px 0 18px
+}
+
+.skip-link {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 1000;
+    padding: 10px 16px;
+    background: #fff;
+    color: var(--navy)
+}
+
+.skip-link:focus {
+    top: 8px
+}
+
+.content:focus {
+    outline: none
+}
+
 h3 {
     font-size: 18px;
     line-height: 1.36;
@@ -126,7 +150,11 @@ h3 {
 
 p {
     color: var(--muted);
-    margin: 8px 0 16px;
+    margin: 8px 0 16px
+}
+
+/* Само за текст внесен од корисник, каде што новиот ред има значење. */
+.multiline {
     white-space: pre-line
 }
 
@@ -390,7 +418,7 @@ button:hover, .outline:hover, .menu a:hover, .menu .here {
     padding: 28px
 }
 
-.stack h2, .box h2:first-child {
+.stack h2, .stack h1.form-title, .box h2:first-child {
     margin: 0
 }
 
@@ -592,7 +620,7 @@ input[type=checkbox] {
         font-size: 26px
     }
 
-    h2 {
+    h2, .form-title {
         font-size: 21px
     }
 
