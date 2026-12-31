@@ -500,7 +500,7 @@ public class Pages {
           switch (action) {
             case "register" -> "Сметката е креирана. Најави се.";
             case "savePublish", "publish" -> "Темата е успешно објавена.";
-            case "propose", "apply" -> "Барањето е успешно поднесено.";
+            case "apply" -> "Барањето е успешно поднесено.";
             case "withdraw" -> "Барањето е успешно повлечено.";
             default -> "Промените се успешно зачувани.";
           });

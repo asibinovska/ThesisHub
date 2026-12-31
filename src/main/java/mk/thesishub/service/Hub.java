@@ -21,7 +21,7 @@ public class Hub {
   private static final String STALE_REQUEST =
       "Барањето во меѓувреме е изменето. Прикажана е последната состојба.";
   private static final Set<String> ACTIONS_REQUIRING_ID = Set.of(
-      "apply", "propose", "withdraw", "review", "correct", "accept", "reject",
+      "apply", "withdraw", "review", "correct", "accept", "reject",
       "confirmReady", "cancel", "resubmit", "publish", "archive", "user", "toggleUser", "toggleArea");
 
   @org.springframework.beans.factory.annotation.Value("${thesishub.sample-workflows:false}")

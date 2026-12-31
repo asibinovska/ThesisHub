@@ -64,8 +64,4 @@ public class Submission {
       default -> filter.equals(displayStatus());
     };
   }
-
-  public boolean pending() {
-    return "PENDING".equals(status);
-  }
 }
