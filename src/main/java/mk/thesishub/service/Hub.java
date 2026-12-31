@@ -18,6 +18,8 @@ import org.springframework.util.MultiValueMap;
 
 @Service
 public class Hub {
+  private static final String STALE_REQUEST =
+      "Барањето во меѓувреме е изменето. Прикажана е последната состојба.";
   private static final Set<String> ACTIONS_REQUIRING_ID = Set.of(
       "apply", "propose", "withdraw", "review", "correct", "accept", "reject",
       "confirmReady", "cancel", "resubmit", "publish", "archive", "user", "toggleUser", "toggleArea");
@@ -203,7 +205,7 @@ public class Hub {
     }
     allow(t.editable());
     if (key != null)
-      check(Long.toString(t.version).equals(f.get("version")), "Темата е променета. Освежи ја страницата.");
+      check(Long.toString(t.version).equals(f.get("version")), "Темата во меѓувреме е изменета. Провери ја пред да продолжиш.");
 
     if (action.equals("archive")) {
       String reason = c.pending(t.id)>0 ? f.required("reason") : f.get("reason");
@@ -354,7 +356,7 @@ public class Hub {
       String revision = f.get("reviewRevision");
       check(Integer.toString(r.reviewRevision).equals(revision)
           || (otherReady && Integer.toString(r.reviewRevision - 1).equals(revision)),
-          "Освежи ја страницата.");
+          STALE_REQUEST);
       var now = LocalDateTime.now();
       if (student) r.studentConfirmedAt = now;
       else r.mentorConfirmedAt = now;
@@ -368,7 +370,7 @@ public class Hub {
       return;
     }
     check(Integer.toString(r.reviewRevision).equals(f.get("reviewRevision")),
-        "Предлогот е променет. Освежи ја страницата.");
+        STALE_REQUEST);
     String message = f.get("feedback");
     switch (action) {
       case "resubmit" -> {

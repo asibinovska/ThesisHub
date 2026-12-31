@@ -500,7 +500,17 @@ public class Pages {
       return "redirect:"
           + (path.equals("/password")
               ? c.base() + "/profile"
-              : path.matches("/[a-zA-Z0-9/]+") ? path : "/");
+              : path.matches("/[a-zA-Z0-9/]+") ? stillOpen(c, action, key, path) : "/");
     }
+  }
+
+  // Another tab may have closed the form. Return to a page that can still show the message.
+  private String stillOpen(Catalog c, String action, Long key, String path) {
+    var topic = key == null ? null : c.topics.get(key);
+    if (topic == null) return path;
+    if (action.equals("apply") && !("AVAILABLE".equals(topic.status) && c.open(topic.mentorId)))
+      return c.publicTopic(topic) ? "/topics/" + key : "/topics";
+    if (action.equals("save") && (!topic.editable() || c.pending(key) > 0)) return "/mentor/topics";
+    return path;
   }
 }

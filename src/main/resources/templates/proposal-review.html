@@ -187,7 +187,7 @@
                 <p>Со прифаќање изразуваш првична согласност за предложената тема и потенцијалното менторство.
                     Официјалното пријавување се води според процедурата на ФИНКИ.</p>
                 <label>Коментар или потребни корекции<textarea name="feedback" rows="5" maxlength="3000"
-                                                               th:text="${old!=null?old.feedback:''}"></textarea></label>
+                                                               th:text="${old!=null?old['feedback']:''}"></textarea></label>
                 <small>За корекции и одбивање е потребно образложение.</small>
                 <div class="line">
                     <button class="primary" name="action" value="accept"

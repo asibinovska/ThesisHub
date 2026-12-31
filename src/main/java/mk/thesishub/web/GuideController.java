@@ -402,7 +402,11 @@ public class GuideController {
       HttpSession s,
       RedirectAttributes flash) {
     var d = find(c, s, id);
-    allow(drafts.editable(c, d) && n >= 1 && n <= 3);
+    if (!drafts.editable(c, d)) {
+      flash.addFlashAttribute("problem", "Предлогот веќе е поднесен.");
+      return "redirect:/student/requests/" + d.requestId();
+    }
+    allow(n >= 1 && n <= 3);
     String url = "/thesis-builder/" + id;
     try {
       check(revision == d.revision(), "Оваа верзија е застарена. Провери го последниот нацрт.");
