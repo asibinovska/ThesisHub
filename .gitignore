@@ -28,3 +28,7 @@ out/
 # Temporary files
 *.tmp
 *.swp
+
+# Claude Code (локално)
+.claude/settings.local.json
+.scratch/
