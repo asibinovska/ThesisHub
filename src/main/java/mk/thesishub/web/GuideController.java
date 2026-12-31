@@ -170,6 +170,7 @@ public class GuideController {
       RedirectAttributes flash) {
     try {
       drafts.manage(name.strip(), category.strip(), toggle);
+      flash.addFlashAttribute("success", "Каталогот со технологии е ажуриран.");
     } catch (IllegalArgumentException e) {
       flash.addFlashAttribute("problem", e.getMessage());
     }
