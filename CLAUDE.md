@@ -16,7 +16,7 @@ ThesisHub помага студент да најде тема и ментор �
 
 ## 2. Технологии
 
-Java 21 · Spring Boot 3.4.5 (MVC, Security, Validation, Data JPA) · Thymeleaf · JdbcTemplate · PostgreSQL 16 · Flyway · PDFBox · Maven Wrapper 3.9.9 · Docker Compose · обичен CSS и JavaScript, без build чекор за frontend (`bootstrap.css` е локална датотека; од него се користат само неколку класи).
+Java 21 · Spring Boot 3.4.5 (MVC, Security, Validation, Data JPA) · Thymeleaf · JdbcTemplate · PostgreSQL 16 · Flyway · PDFBox · Maven Wrapper 3.9.9 · Docker Compose · обичен CSS и JavaScript, без build чекор за frontend и без надворешни библиотеки (фонтовите се локални, со лиценца OFL).
 
 Архитектурата останува server-rendered. **Не предлагај** React/Vue/Angular, SPA, микросервиси или нова инфраструктура без утврдена потреба. Кодот мора да биде разбирлив за студент.
 
@@ -37,10 +37,11 @@ src/main/java/mk/thesishub/
 src/main/resources/
   db/migration, db/demo, db/online   Flyway миграции
   templates/                      Thymeleaf; layout.html ја вклучува страницата преку `page`
-  static/                         style.css, guide.css, app.js, guide.js, слики
+  static/                         style.css, app.js, icons.svg, fonts/
 src/test/java/mk/thesishub/      unit (*Test), интеграциски и UI тестови (*IT)
 .github/workflows/ci.yml        Maven verify на GitHub Actions
 docs/design/before/               почетни слики од екран (не ги менувај)
+docs/design/after/                слики од финалниот дизајн
 docs/design/prototypes/           дизајн-прототипи; не се дел од апликацијата и не се копираат директно
 ```
 
@@ -69,7 +70,7 @@ docker compose stop          # ги чува податоците; НИКОГА�
 
 ## 5. Тестови
 
-`./mvnw clean verify` извршува 408 тестови: 36 unit, 355 интеграциски и 17 во Chrome (околу 2,5 минути, потребен е Docker). Секогаш пријавувај го реалниот број; помал број значи дека нешто не е откриено.
+`./mvnw clean verify` извршува 421 тест: 42 unit, 362 интеграциски и 17 во Chrome (околу 2,5 минути, потребен е Docker). Секогаш пријавувај го реалниот број; помал број значи дека нешто не е откриено.
 
 - Интеграциските тестови користат вистински PostgreSQL 16 преку `TestDatabase`; тригерите и делумните индекси не постојат во H2.
 - **Нов HTTP тест** наследува `WebFlowIT` (MockMvc, шема `web_flow`, враќање на податоците по секој тест). Помошни методи: `submitAndFollow`, `act`, `request`, `events`, `page`, `guest`.
@@ -142,7 +143,7 @@ SUBMITTED ─ment. review→ UNDER_REVIEW ─accept→ ACCEPTED (+ соглас�
 
 **Thymeleaf:** секоја страница е `th:fragment="body"` во `layout.html`. Користи `th:text`, не `th:utext`. Од `old` читај со `old['поле']` или `old.get('поле')`, **не** `old.поле` (фрла исклучок кога клучот недостига, па страницата враќа 500). Статусите се прикажуваат преку `labels`, не како константи. Нова страница добива наслов во `Pages.TITLES`. Текст внесен од корисник има класа `multiline`.
 
-**CSS/JS:** користи ги променливите `--navy --line --muted --light`; не додавај нови hex-вредности ако постои соодветна. Без inline стилови и надворешни CDN. Потврда на ризично дејство оди преку `data-confirm`. Клучните текови треба да работат и без JavaScript.
+**CSS/JS:** дизајнот е концептот D; `style.css` почнува со содржина. Користи ги променливите од `:root`, `btn primary/outline/soft/text/danger` за копчиња и `/icons.svg#име` за икони; не додавај нови hex-вредности ако постои соодветна. Без inline стилови и надворешни CDN. Услов и `th:replace` не одат на ист елемент (условот се игнорира) – стави `th:block th:if` околу. Потврда на ризично дејство оди преку `data-confirm`. Клучните текови треба да работат и без JavaScript.
 
 **UI/UX:** препознатлив идентитет (тегет + златна капа, мирна палета). Една примарна акција по дел; деструктивни акции не се примарни. Проверувај на 390 и 1440 px, без хоризонтално поместување. Контраст ≥ 4,5:1, видлив фокус, `label` за секое поле, еден `h1` по страница, јасни празни состојби.
 
