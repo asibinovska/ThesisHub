@@ -37,7 +37,7 @@ src/main/java/mk/thesishub/
   model/, repository/             JPA ентитети со јавни полиња и JpaRepository
 src/main/resources/
   db/migration, db/demo, db/online   Flyway миграции
-  templates/                      Thymeleaf; layout.html ја вклучува страницата преку `page`
+  templates/                      Thymeleaf; layout.html ја вклучува страницата преку `page`; folio.html е книгата на почетната
   static/                         style.css, app.js, icons.svg, fonts/
 src/test/java/mk/thesishub/      unit (*Test), интеграциски и UI тестови (*IT)
 .github/workflows/ci.yml        Maven verify на GitHub Actions
@@ -71,7 +71,7 @@ docker compose stop          # ги чува податоците; НИКОГА�
 
 ## 5. Тестови
 
-`./mvnw clean verify` извршува 451 тест: 56 unit, 371 интеграциски и 24 во Chrome (околу 2,5 минути, потребен е Docker). Секогаш пријавувај го реалниот број; помал број значи дека нешто не е откриено.
+`./mvnw clean verify` извршува 455 тестови: 56 unit, 373 интеграциски и 26 во Chrome (околу 2,5 минути, потребен е Docker). Секогаш пријавувај го реалниот број; помал број значи дека нешто не е откриено.
 
 - Интеграциските тестови користат вистински PostgreSQL 16 преку `TestDatabase`; тригерите и делумните индекси не постојат во H2.
 - **Нов HTTP тест** наследува `WebFlowIT` (MockMvc, шема `web_flow`, враќање на податоците по секој тест). Помошни методи: `submitAndFollow`, `act`, `request`, `events`, `page`, `guest`.

@@ -5,9 +5,11 @@ import static mk.thesishub.service.Catalog.*;
 import jakarta.servlet.http.HttpServletRequest;
 import java.security.Principal;
 import java.util.*;
+import java.util.stream.Stream;
 import mk.thesishub.model.*;
 import mk.thesishub.service.*;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
@@ -94,13 +96,14 @@ public class Pages {
     if (path.equals("/dashboard")
         || c.me != null && (path.equals("/register") || path.equals("/login")))
       return "redirect:" + c.base() + "/dashboard";
-    model.addAttribute(
-        "latest",
-        c.published().stream()
-            .filter(t -> t.idea() || t.official() || c.accepting(t))
-            .limit(4)
-            .toList());
+    var shown = c.published().stream().filter(t -> t.idea() || t.official() || c.accepting(t)).toList();
+    model.addAttribute("latest", shown.stream().limit(4).toList());
     if (path.equals("/")) {
+      // The form is far down the page: its session must exist before the response starts streaming.
+      if (req.getAttribute("_csrf") instanceof CsrfToken token) token.getToken();
+      // The book starts with the newest topics and always includes some that accept applications.
+      model.addAttribute("bookTopics", Stream.of(shown.stream().limit(4), shown.stream().filter(c::accepting).limit(4),
+          shown.stream()).flatMap(x -> x).distinct().limit(8).toList());
       model.addAttribute("subjects", drafts.subjects(c));
       model.addAttribute("techNames", drafts.tools().values().stream().flatMap(List::stream).toList());
     }

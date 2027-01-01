@@ -139,6 +139,56 @@ class KeyboardIT extends IsolatedDatabaseIT {
         "return performance.getEntriesByType('resource').filter(r => r.initiatorType === 'fetch' || r.initiatorType === 'xmlhttprequest').length"));
   }
 
+  @Test void homeBookOpensTurnsPagesAndCloses() {
+    open("/");
+    var toggle = browser.findElement(By.cssSelector(".folio-toggle"));
+    var counter = browser.findElement(By.cssSelector(".folio-count"));
+    String first = browser.findElement(By.cssSelector(".b-title")).getText();
+    String total = counter.getText().substring(5);
+    tabTo(".folio [data-turn='1']");
+    press(Keys.ENTER);
+    assertEquals("02 / " + total, counter.getText());
+    wait.until(d -> !d.findElement(By.cssSelector(".b-title")).getText().equals(first));
+    press(Keys.ARROW_LEFT);
+    assertEquals("01 / " + total, counter.getText());
+    assertEquals(0L, reachable(), "Затворена книга нема достапни линкови");
+
+    browser.executeScript("arguments[0].focus()", toggle);
+    press(Keys.ENTER);
+    assertEquals("true", toggle.getAttribute("aria-expanded"));
+    assertEquals("Затвори ја книгата", toggle.getText());
+    assertEquals(1L, reachable(), "Се користи само линкот на тековната тема");
+    press(Keys.ARROW_RIGHT);
+    assertEquals("02 / " + total, counter.getText());
+    assertEquals(1L, reachable());
+    assertEquals(true, browser.executeScript("""
+        const sheet = document.querySelector('.folio .sheet.turned');
+        sheet.getAnimations().forEach(a => { a.pause(); a.currentTime = a.effect.getTiming().duration * .45; });
+        const inFront = new DOMMatrix(getComputedStyle(sheet).transform).transformPoint(new DOMPoint(100, 0)).z > 20;
+        sheet.getAnimations().forEach(a => a.finish());
+        return inFront;"""), "Листот се врти пред книгата, не зад неа");
+    press(Keys.ESCAPE);
+    assertEquals("false", toggle.getAttribute("aria-expanded"));
+    assertEquals("Отвори ја книгата", focused().getText());
+    press(Keys.ENTER);
+    browser.executeScript("document.querySelector('.folio .sheet:not([inert]) a').focus()");
+    String target = focused().getAttribute("href");
+    press(Keys.ENTER);
+    wait.until(d -> d.getCurrentUrl().equals(target));
+  }
+
+  @Test void firstVisitRendersTheWholeHomePage() {
+    browser.manage().deleteAllCookies();
+    open("/");
+    assertFalse(browser.findElements(By.cssSelector("form[action='/thesis-match'] [name='_csrf']")).isEmpty());
+    assertFalse(browser.findElements(By.cssSelector("footer")).isEmpty(), "Страницата не смее да се прекине");
+  }
+
+  long reachable() {
+    return (Long) browser.executeScript(
+        "return [...document.querySelectorAll('.folio .book a')].filter(a => !a.closest('[inert]')).length");
+  }
+
   @Test void paragraphsDoNotKeepLineBreaksFromTheTemplate() {
     open("/about");
     assertEquals("normal", browser.executeScript("return getComputedStyle(document.querySelector('main p')).whiteSpace"));

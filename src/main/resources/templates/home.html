@@ -7,15 +7,8 @@
                 <div class="line"><a class="btn primary big" href="/topics">Разгледај теми</a><a class="btn outline big"
                     th:if="${c.me==null or c.role('STUDENT')}" href="/thesis-builder">Имам своја идеја</a></div>
             </div>
-            <div th:if="${!latest.empty}">
-                <div th:replace="~{parts::book(${latest[0].title},${c.role('STUDENT')?c.me.name():'Твоето име'},'')}"></div>
-                <div class="turner">
-                    <button type="button" class="iconbtn" data-turn="-1" aria-label="Претходен наслов"><svg th:replace="~{parts::icon('chevron','')}"></svg></button>
-                    <a th:href="|/topics/${latest[0].id}|">Отвори ја темата</a>
-                    <button type="button" class="iconbtn" data-turn="1" aria-label="Следен наслов"><svg th:replace="~{parts::icon('chevron','')}"></svg></button>
-                    <span class="visually-hidden" aria-live="polite"></span>
-                    <span hidden th:each="t:${latest}" th:attr="data-book=${t.title},data-href=|/topics/${t.id}|"></span>
-                </div>
+            <div th:if="${!bookTopics.empty}">
+                <div th:replace="~{folio::book(${bookTopics},${c.role('STUDENT')?c.me.name():'Твоето име'})}"></div>
             </div>
         </div>
     </section>

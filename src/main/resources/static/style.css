@@ -232,14 +232,82 @@ details.extra > :not(summary) { margin: 0 18px 18px; }
 .stage.md::after { bottom: 12px; }
 .stage.md .b-front::after { border-width: 1px; outline-offset: -4px; }
 
+/* Книгата на почетната: --w е страница при читање, --s зголемување кога е затворена, --box висина на просторот */
+.folio .stage { --w: min(264px, (100vw - 120px) / 4.24 - 4px); --s: 1.25; --box: 508px; height: var(--box); grid-template-rows: 100%; padding: 0; perspective: 1700px; touch-action: pan-y; transition: height .7s cubic-bezier(.3, .7, .2, 1), perspective-origin .9s cubic-bezier(.3, .7, .2, 1); }
+.folio .stage.open { perspective-origin: 50% 30%; }
+.folio .stage::before { content: ""; position: absolute; z-index: -3; inset: 0; background: radial-gradient(closest-side, #fff, #ffffff80 45%, transparent); }
+.folio .stage::after { left: calc(50% - var(--w) * .6); bottom: 14px; width: calc(var(--w) * 1.4); transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
+.folio .stage.open::after { transform: translateY(-36px) scaleX(1.5) rotate(0deg); }
+.rosette { position: absolute; z-index: -2; left: 50%; top: 50%; width: min(100%, var(--box)); aspect-ratio: 1; translate: -50% -50%; fill: none; stroke: var(--gold); stroke-width: 1; opacity: .62; pointer-events: none; transition: rotate 1.4s cubic-bezier(.3, .7, .2, 1); }
+.rosette .ticks { stroke-width: 7; stroke-dasharray: 1 7.586; opacity: .6; }
+.rosette .faint { opacity: .5; }
+.rosette .gem { fill: var(--gold); stroke: none; }
+.stage.open .rosette { rotate: 90deg; }
+.folio .book { transform: scale(var(--s)) rotateX(-9deg) rotateY(27deg); transition: transform .9s cubic-bezier(.3, .7, .2, 1); cursor: pointer; }
+.folio .open .book { transform: translateX(50%) rotateX(3deg); cursor: auto; }
+.folio .book > * { backface-visibility: visible; }
+.folio .b-back { inset: 0; transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
+.folio .open .b-back { transform: translateZ(calc(var(--d) / 2 - 7px)) rotateY(180deg); }
+.folio .b-back::after { content: ""; position: absolute; inset: 4px 0 4px 2px; background: repeating-linear-gradient(90deg, #fdfbf5 0 1px, #cfc6b2 1px 2px); opacity: 0; transition: opacity .2s .4s; }
+.folio .open .b-back::after { opacity: 1; }
+.lid, .sheet { transform-style: preserve-3d; transform-origin: 0 50%; transition: transform .9s cubic-bezier(.45, .1, .25, 1); }
+.lid { inset: 0; transform: translateZ(calc(var(--d) / 2)); }
+.sheet { --i: 0; --under: translateZ(calc(-1px - var(--i) * .5px)); inset: 4px 5px 4px 0; transform: translateZ(calc(var(--d) / 2)) rotateY(0deg) var(--under); }
+.open .lid { transform: translateZ(calc(var(--d) / 2)) rotateY(-180deg); }
+.open .sheet.turned { transform: translateZ(calc(var(--d) / 2)) rotateY(-180deg) var(--under); }
+.lid > *, .leaf { position: absolute; inset: 0; backface-visibility: hidden; }
+.lid > .b-front { transform: translateZ(1px); }
+.endpaper, .leaf.left { transform: rotateY(180deg); }
+.endpaper { padding: 4px 0 4px 5px; border-radius: 5px 1px 1px 5px; background: #0f2747; }
+.leaf, .endpaper .page { color: var(--ink); font-size: 14.5px; line-height: 1.45; background-color: #fdfaf2; }
+.leaf.right, .page { display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 26px 22px 20px 26px; }
+.page { padding: 26px 26px 20px 22px; }
+.leaf.right { border-radius: 0 3px 3px 0; background-image: linear-gradient(90deg, #6b57332e, #6b573312 7%, transparent 20%); box-shadow: inset -1px 0 #e4dbc6; }
+.leaf.left, .endpaper .page { border-radius: 3px 0 0 3px; background-image: linear-gradient(270deg, #6b57332e, #6b573312 7%, transparent 20%); box-shadow: inset 1px 0 #e4dbc6; }
+.leaf .avail, .page .avail { align-self: start; font-size: 13px; }
+.leaf-title { font: 600 21px/1.25 var(--serif); color: var(--navy); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+.leaf-title.long { font-size: 18px; -webkit-line-clamp: 4; }
+.leaf-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.folio dl { display: grid; gap: 10px; }
+.folio dt { font-size: 13px; color: var(--muted); }
+.folio dd { font-weight: 500; }
+.folio .leaf .btn { flex: none; margin-top: auto; align-self: start; }
+.leaf > *, .page > * { flex-shrink: 0; }
+.leaf-sum { flex-shrink: 1; min-height: 0; }
+.folio dd { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.solo { display: none; }
+.folio .solo .note { margin: 0; }
+.colophon { display: flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 12px; border-top: 1px solid #e0cfa6; font: 600 13.5px/1 var(--serif); color: var(--navy); }
+.colophon .ic { width: 20px; height: 16px; }
+.folio .turner > div { display: grid; justify-items: center; min-width: 190px; }
+.folio-count { font-size: 13.5px; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; }
+.folio-list { display: grid; gap: 4px; justify-content: center; font-size: 15px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .folio .stage:not(.open):hover .book { transform: translateY(-18px) scale(var(--s)) rotateX(-5deg) rotateY(-5deg); }
+    .folio .stage:not(.open):hover .lid { transform: translateZ(calc(var(--d) / 2)) rotateY(-24deg); }
+}
+/* една страница: корицата и свртените листови исчезнуваат откако ќе се отворат */
+@media (max-width: 1180px) {
+    .folio .stage { --w: min(290px, 100vw - 64px); --h: 412px; --s: .96; --box: 440px; }
+    .folio .open .book { transform: rotateX(3deg); }
+    .folio .stage.open::after { transform: translateY(-4px); }
+    .lid > *, .leaf { transition: opacity .25s .3s; }
+    .open .lid > *, .open .turned .leaf { opacity: 0; }
+    .leaf.right { gap: 12px; padding: 22px 22px 18px 24px; }
+    .solo { display: grid; gap: 6px; }
+    .solo .leaf-title { font-size: 19px; -webkit-line-clamp: 3; }
+    .solo .note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .leaf-sum { -webkit-line-clamp: 4; }
+}
+@media (max-width: 359px) { .leaf.right { gap: 8px; padding-block: 18px 14px; } }
+
 /* 7 ---------- јавни страници */
-.hero { background: var(--paper); border-bottom: 1px solid #ece4d3; }
+.hero { overflow-x: clip; background: var(--paper); border-bottom: 1px solid #ece4d3; }
 .hero .wrap { display: grid; grid-template-columns: 1.12fr 1fr; gap: 56px; align-items: center; padding: 56px 0 48px; }
 .hero h1 { font-size: 54px; line-height: 1.08; }
 .hero .lead { margin: 20px 0 30px; font-size: 19px; }
 .hero .note { margin-top: 22px; }
 .turner { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
-.turner a { min-width: 170px; text-align: center; font-size: 15px; }
 .turner button:first-child .ic { rotate: 180deg; }
 .sec { margin-top: 80px; }
 .sec-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 32px; margin-bottom: 28px; }
@@ -622,6 +690,8 @@ blockquote b { display: block; font-size: 14.5px; color: var(--navy); }
     .hero .lead { margin: 14px 0 22px; font-size: 17px; }
     .hero .btn { flex: 1 1 100%; }
     .stage { --w: 200px; }
+    .folio .stage { --s: .68; --box: 312px; }
+    .folio .stage.open { --box: 440px; }
     .sec { margin-top: 48px; }
     .sec-head { margin-bottom: 18px; }
     .band { padding: 32px 0; }
@@ -703,6 +773,8 @@ blockquote b { display: block; font-size: 14.5px; color: var(--navy); }
 /* без JavaScript: менијата и сите чекори се отворени, а помошните контроли се скриени */
 @media (scripting: none) {
     .nav, .rail { display: flex; }
+    .folio .sheet, .endpaper { display: none; }
+    .folio .book { cursor: auto; }
     .mobile, .turner button, .pass, .js-only, .wizard .top-line, .wizard progress, #prev, #next, .wizard .review-step { display: none !important; }
     .wizard section { display: block !important; margin-bottom: 36px; }
     #finish { display: inline-flex !important; }

@@ -133,26 +133,56 @@ confirmDialog?.addEventListener('close', () => {
     }
 });
 
-/* ---------- книгата на почетната ---------- */
-const turner = one('.turner');
-if (turner) {
-    const stage = one('.stage'), link = one('a', turner), titles = all('[data-book]');
-    let index = 0;
-    turner.addEventListener('click', event => {
-        const button = event.target.closest('button');
-        if (!button) return;
-        index = (index + Number(button.dataset.turn) + titles.length) % titles.length;
-        const {book, href} = titles[index].dataset;
-        stage.classList.add('swap');
-        setTimeout(() => {
-            const title = one('.b-title', stage);
-            title.className = 'b-title ' + (book.length > 90 ? 'xl' : book.length > 52 ? 'l' : book.length > 30 ? 'm' : '');
-            title.textContent = one('.b-spine span', stage).textContent = book;
-            stage.setAttribute('aria-label', 'Укоричена дипломска работа: ' + book);
-            stage.classList.remove('swap');
-        }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 200);
-        link.href = href;
-        one('[aria-live]', turner).textContent = book;
+/* ---------- книгата на почетната: корицата и листовите ги врти CSS, овде се менува само состојбата ---------- */
+const folio = one('.folio');
+if (folio) {
+    const stage = one('.stage', folio), toggle = one('.folio-toggle', folio), sheets = all('.sheet', folio);
+    let index = 0, open = false, startX = null;
+    const update = announce => {
+        const inside = one('.book', folio).contains(document.activeElement);
+        stage.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open);
+        toggle.textContent = open ? 'Затвори ја книгата' : 'Отвори ја книгата';
+        sheets.forEach((sheet, i) => {
+            sheet.classList.toggle('turned', i < index);
+            sheet.inert = !open || i !== index;
+        });
+        one('.endpaper', folio).inert = !open || index > 0;
+        one('.folio-count', folio).textContent = [index + 1, sheets.length].map(n => String(n).padStart(2, '0')).join(' / ');
+        if (announce) one('[aria-live]', folio).textContent = 'Тема ' + (index + 1) + ' од ' + sheets.length + ': ' + sheets[index].dataset.title;
+        if (inside) (open ? one('a', sheets[index]) : toggle).focus({preventScroll: true});
+    };
+    const cover = () => {
+        const text = sheets[index].dataset.title, title = one('.b-title', stage);
+        title.className = 'b-title ' + (text.length > 90 ? 'xl' : text.length > 52 ? 'l' : text.length > 30 ? 'm' : '');
+        title.textContent = one('.b-spine span', stage).textContent = text;
+        stage.classList.remove('swap');
+    };
+    const turn = step => {
+        index = (index + step + sheets.length) % sheets.length;
+        update(true);
+        if (!open) stage.classList.add('swap');
+        setTimeout(cover, open || matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 200);
+    };
+    const show = value => {
+        open = value;
+        update(open);
+    };
+    sheets.forEach((sheet, i) => sheet.style.setProperty('--i', i));
+    toggle.onclick = () => show(!open);
+    all('[data-turn]', folio).forEach(button => button.onclick = () => turn(Number(button.dataset.turn)));
+    one('.book', folio).onclick = () => open || show(true);
+    folio.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') turn(-1);
+        else if (event.key === 'ArrowRight') turn(1);
+        else if (event.key === 'Escape' && open) show(false);
+        else return;
+        event.preventDefault();
+    });
+    stage.addEventListener('touchstart', event => startX = event.touches.length === 1 ? event.touches[0].clientX : null, {passive: true});
+    stage.addEventListener('touchend', event => {
+        const distance = startX === null ? 0 : event.changedTouches[0].clientX - startX;
+        if (Math.abs(distance) > 45) turn(distance < 0 ? 1 : -1);
     });
 }
 

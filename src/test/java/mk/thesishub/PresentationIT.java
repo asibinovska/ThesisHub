@@ -239,4 +239,33 @@ class PresentationIT extends WebFlowIT {
     assertTrue(text.contains("<strong>Одбиен предлог</strong>"));
     assertFalse(text.contains("<strong>Завршена прелиминарна согласност</strong>"));
   }
+
+  @Test
+  @DisplayName("Книгата на почетната ги прикажува вистинските теми, и без JavaScript")
+  void homeBookShowsRealTopics() throws Exception {
+    String text = guest("/");
+    String book = text.substring(text.indexOf("class=\"folio"), text.indexOf("</section>"));
+    int topics = count(book, "class=\"sheet\"");
+    assertTrue(topics > 1 && topics <= 8, "Теми: " + topics);
+    assertTrue(book.contains("01 / 0" + topics));
+    assertEquals(topics, count(book, ">Погледни тема</a>"));
+    assertEquals(topics, count(book.substring(book.indexOf("<noscript>")), "<a href=\"/topics/"));
+    assertTrue(book.contains("Илустративна идеја") && book.contains("Прима апликации"), "Видот на темата се гледа");
+    var ids = Pattern.compile("data-topic=\"(\\d+)\"").matcher(book);
+    while (ids.find()) {
+      long id = Long.parseLong(ids.group(1));
+      assertTrue(book.contains(org.springframework.web.util.HtmlUtils.htmlEscape(
+          db.queryForObject("select title from topics where id=?", String.class, id))));
+      assertNotEquals("DRAFT", db.queryForObject("select status from topics where id=?", String.class, id));
+    }
+  }
+
+  @Test
+  @DisplayName("Корицата го носи името само на најавен студент")
+  void homeBookCarriesTheStudentName() throws Exception {
+    String name = db.queryForObject("select first_name||' '||last_name from users where id=7", String.class);
+    assertTrue(page(7, "STUDENT", "/").contains("class=\"b-name\">" + name));
+    assertTrue(guest("/").contains("class=\"b-name\">Твоето име"));
+    assertTrue(page(2, "MENTOR", "/").contains("class=\"b-name\">Твоето име"));
+  }
 }

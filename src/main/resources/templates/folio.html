@@ -1,0 +1,58 @@
+<!--/* Книгата на почетната. Секој лист има на лицето десна страница од една тема, а на грбот лева страница од следната,
+       како во вистинска книга. Левата страница на првата тема е од внатрешната страна на корицата. */-->
+<div th:fragment="book(topics,name)" class="folio" role="group" aria-label="Книга со дипломски теми">
+    <div class="stage">
+        <svg class="rosette" viewBox="0 0 520 520" aria-hidden="true">
+            <circle class="ticks" cx="260" cy="260" r="246"/><circle cx="260" cy="260" r="236"/>
+            <circle class="faint" cx="260" cy="260" r="178"/>
+            <path d="M260 0v28M260 492v28M0 260h28M492 260h28"/>
+            <path class="gem" d="m260 18 6 6-6 6-6-6ZM260 490l6 6-6 6-6-6ZM24 254l6 6-6 6-6-6ZM496 254l6 6-6 6-6-6Z"/>
+        </svg>
+        <div class="book" th:with="title=${topics[0].title}">
+            <div class="b-back"></div>
+            <div class="b-pages"></div>
+            <div class="b-spine" aria-hidden="true"><span th:text="${title}"></span></div>
+            <div class="lid">
+                <div class="b-front" aria-hidden="true"><svg th:replace="~{parts::icon('cap','')}"></svg><span class="b-kind">Дипломска работа</span>
+                    <strong class="b-title" lang="mk"
+                            th:classappend="${#strings.length(title)>90?'xl':(#strings.length(title)>52?'l':(#strings.length(title)>30?'m':''))}"
+                            th:text="${title}"></strong>
+                    <span class="b-name" th:text="${name}"></span></div>
+                <div class="endpaper" inert><th:block th:replace="~{::left(${topics[0]})}"/></div>
+            </div>
+            <div class="sheet" inert th:each="t,i:${topics}" th:attr="data-topic=${t.id},data-title=${t.title}">
+                <div class="leaf right">
+                    <div class="solo"><span th:replace="~{parts::avail(${t})}"></span><p class="leaf-title" th:text="${t.title}"></p>
+                        <p class="note">[[${c.areas[t.areaId].name}]]<th:block th:if="${t.mentorId!=null}">, ментор: [[${c.users[c.canonical(t.mentorId)].name()}]]<th:block th:if="${c.mentors[t.mentorId].sample}"> (тест-сметка)</th:block></th:block></p></div>
+                    <p class="leaf-sum" th:text="${t.summary}"></p>
+                    <dl>
+                        <div th:if="${!t.tags().empty}"><dt>Технологии</dt><dd class="clamp" th:text="${#strings.listJoin(t.tags(),', ')}"></dd></div>
+                        <div th:if="${t.difficulty!=null}"><dt>Ниво</dt><dd th:text="${labels.get(t.difficulty)}"></dd></div>
+                    </dl>
+                    <a class="btn soft small" th:href="|/topics/${t.id}|" th:aria-label="|Погледни тема: ${t.title}|">Погледни тема</a>
+                </div>
+                <div class="leaf left" th:unless="${i.last}"><th:block th:replace="~{::left(${topics[i.index+1]})}"/></div>
+            </div>
+        </div>
+    </div>
+    <div class="turner">
+        <button type="button" class="iconbtn" data-turn="-1" aria-label="Претходна тема"><svg th:replace="~{parts::icon('chevron','')}"></svg></button>
+        <div><button type="button" class="btn text small folio-toggle" aria-expanded="false">Отвори ја книгата</button>
+            <span class="folio-count js-only" aria-hidden="true" th:text="|01 / ${#numbers.formatInteger(topics.size(),2)}|"></span></div>
+        <button type="button" class="iconbtn" data-turn="1" aria-label="Следна тема"><svg th:replace="~{parts::icon('chevron','')}"></svg></button>
+        <span class="visually-hidden" aria-live="polite"></span>
+    </div>
+    <noscript><ul class="folio-list"><li th:each="t:${topics}"><a th:href="|/topics/${t.id}|" th:text="${t.title}"></a></li></ul></noscript>
+</div>
+
+<th:block th:fragment="left(t)">
+    <div class="page">
+        <span th:replace="~{parts::avail(${t})}"></span>
+        <p class="leaf-title" th:classappend="${#strings.length(t.title)>60?'long':''}" th:text="${t.title}"></p>
+        <dl>
+            <div><dt>Академска област</dt><dd th:text="${c.areas[t.areaId].name}"></dd></div>
+            <div th:if="${t.mentorId!=null}"><dt>Ментор</dt><dd>[[${c.users[c.canonical(t.mentorId)].name()}]]<small th:if="${c.mentors[t.mentorId].sample}">, тест-сметка</small></dd></div>
+        </dl>
+        <p class="colophon" translate="no"><svg th:replace="~{parts::icon('cap','')}"></svg>ThesisHub</p>
+    </div>
+</th:block>
