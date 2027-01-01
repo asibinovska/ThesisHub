@@ -12,6 +12,14 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+# AI помошник за опис: исклучен додека не се постават AI_ENABLED=true и OPENAI_API_KEY
+thesishub:
+  ai:
+    enabled: ${AI_ENABLED:false}
+    key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-6-luna}
+    url: https://api.openai.com/v1/responses
+    timeout: 30s
 ---
 spring:
   config:

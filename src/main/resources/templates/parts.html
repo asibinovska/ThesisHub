@@ -182,3 +182,25 @@
 <fieldset th:fragment="areaChoices"><legend class="lab">Академски области</legend>
     <div class="choices"><label class="choice" th:each="a:${c.options()}"><input type="checkbox" name="areas" th:value="${a.id}"
         th:checked="${checkedAreas!=null?checkedAreas.contains(a.id.toString()):m.has(a.id)}"><span th:text="${a.name}"></span></label></div></fieldset>
+
+<!--/* AI помошник под полето `field` од истата форма. Се гледа само кога е конфигуриран, за студент и ментор. */-->
+<th:block th:fragment="ai(field)">
+<div class="ai full js-only" th:if="${@aiService.available() and (c.role('STUDENT') or c.role('MENTOR'))}" th:attr="data-field=${field}">
+    <div class="line">
+        <button type="button" class="btn outline small" data-ai="ask"><svg th:replace="~{parts::icon('spark','s')}"></svg>Подобри со AI</button>
+        <span class="note" role="status" data-ai="status"></span>
+    </div>
+    <div class="ai-box" data-ai="consent" role="group" aria-label="Согласност за AI" tabindex="-1" hidden>
+        <p>Текстот од ова поле ќе се испрати до надворешен AI сервис (OpenAI). Не внесувај лични податоци. Ништо друго од формата или од профилот не се испраќа. Согласноста важи додека е отворена страницава.</p>
+        <div class="line"><button type="button" class="btn soft small" data-ai="send">Се согласувам, испрати</button>
+            <button type="button" class="btn text small" data-ai="cancel">Откажи</button></div>
+    </div>
+    <div class="ai-box" data-ai="result" role="group" aria-label="Предлог од AI" tabindex="-1" hidden>
+        <h3>Предлог од AI</h3>
+        <p class="multiline" data-ai="text"></p>
+        <p class="note">Провери го текстот. „Примени“ го заменува описот во полето, но не го зачувува.</p>
+        <div class="line"><button type="button" class="btn soft small" data-ai="apply">Примени</button>
+            <button type="button" class="btn text small" data-ai="reject">Отфрли</button></div>
+    </div>
+</div>
+</th:block>

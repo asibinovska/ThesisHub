@@ -18,6 +18,7 @@
         <h2 class="part-head">Содржина</h2>
         <div class="formgrid">
             <label class="full">Детален опис<textarea rows="5" name="description" maxlength="3000" required th:text="${old!=null and old.containsKey('description')?old['description']:t.description}"></textarea></label>
+            <th:block th:replace="~{parts::ai('description')}"/>
             <label class="full">Цел на дипломската работа<textarea rows="3" name="objective" maxlength="3000" required th:text="${old!=null and old.containsKey('objective')?old['objective']:t.objective}"></textarea></label>
             <label>Потребни предзнаења<textarea rows="4" name="requirements" maxlength="3000" required th:text="${old!=null and old.containsKey('requirements')?old['requirements']:t.requirements}"></textarea></label>
             <label>Очекувани резултати<textarea rows="4" name="outcome" maxlength="3000" required th:text="${old!=null and old.containsKey('outcome')?old['outcome']:t.outcome}"></textarea></label>

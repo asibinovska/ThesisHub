@@ -48,6 +48,8 @@ public class Security {
                     .hasRole("MENTOR")
                     .requestMatchers("/student/**")
                     .hasRole("STUDENT")
+                    .requestMatchers("/ai/**")
+                    .hasAnyRole("STUDENT", "MENTOR")
                     .requestMatchers("/dashboard", "/password")
                     .authenticated()
                     .anyRequest()

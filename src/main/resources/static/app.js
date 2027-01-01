@@ -45,6 +45,62 @@ all('input,textarea,select').forEach(input => {
     input.addEventListener('input', () => input.setCustomValidity(''));
 });
 
+/* ---------- AI помошник за опис: полето се менува само со „Примени“ ---------- */
+const AI_UNAVAILABLE = 'AI помошникот моментално не е достапен. Можеш да продолжиш со рачно уредување.';
+async function improveText(box, field) {
+    const part = name => one('[data-ai=' + name + ']', box);
+    part('consent').hidden = true;
+    part('ask').disabled = field.readOnly = true;
+    part('status').textContent = 'Се подобрува текстот...';
+    try {
+        const response = await fetch('/ai/improve', {
+            method: 'POST', signal: AbortSignal.timeout(40000),
+            body: new URLSearchParams({text: field.value, consent: true, _csrf: field.form.elements._csrf.value})
+        });
+        const answer = await response.json();
+        part('status').textContent = answer.text ? '' : answer.message || AI_UNAVAILABLE;
+        if (answer.text) {
+            part('text').textContent = answer.text;
+            part('result').hidden = false;
+            part('result').focus({preventScroll: true});
+        }
+    } catch {
+        part('status').textContent = AI_UNAVAILABLE;
+    } finally {
+        part('ask').disabled = field.readOnly = false;
+    }
+}
+all('.ai').forEach(box => {
+    const field = box.closest('form').elements[box.dataset.field];
+    const part = name => one('[data-ai=' + name + ']', box);
+    let agreed = false;
+    const close = name => {
+        part(name).hidden = true;
+        part('ask').focus();
+    };
+    part('ask').onclick = () => {
+        part('result').hidden = true;
+        part('status').textContent = field.value.trim() ? '' : 'Најпрво внеси опис што сакаш да го подобриш.';
+        if (!field.value.trim()) return field.focus();
+        if (agreed) return improveText(box, field);
+        part('consent').hidden = false;
+        part('consent').focus({preventScroll: true});
+    };
+    part('send').onclick = () => {
+        if (part('ask').disabled) return;
+        agreed = true;
+        improveText(box, field);
+    };
+    part('cancel').onclick = () => close('consent');
+    part('reject').onclick = () => close('result');
+    part('apply').onclick = () => {
+        field.value = part('text').textContent;
+        field.dispatchEvent(new Event('input', {bubbles: true}));
+        part('result').hidden = true;
+        field.focus();
+    };
+});
+
 /* ---------- потврда пред ризично дејство (data-confirm) ---------- */
 const confirmDialog = one('#th-confirm');
 let pending = null;

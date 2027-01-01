@@ -29,6 +29,7 @@
                     </select></label>
                     <label class="full">Краток опис<small>Кој проблем го решаваш и за кого. Најмалку 20 знаци.</small>
                         <textarea id="idea" name="idea" rows="5" minlength="20" maxlength="3000" required th:text="${a.get('idea')}"></textarea></label>
+                    <th:block th:replace="~{parts::ai('idea')}"/>
                 </div>
                 <details class="extra" th:open="${a.containsKey('objective') or a.containsKey('tech') or a.containsKey('outcome')}">
                     <summary>Цели, технологии и резултати (изборно)</summary>

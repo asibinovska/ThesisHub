@@ -88,7 +88,7 @@ select { appearance: none; padding-right: 38px; text-overflow: ellipsis; backgro
 input::placeholder, textarea::placeholder { color: #64748a; }
 input:not([type=checkbox], [type=radio]):hover, select:hover, textarea:hover { border-color: var(--navy); }
 input:not([type=checkbox], [type=radio]):focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-color: var(--navy); border-radius: var(--r1); }
-input:disabled, select:disabled, textarea:disabled, input[readonly] { background: var(--light); color: var(--muted); }
+input:disabled, select:disabled, textarea:disabled, input[readonly], textarea[readonly] { background: var(--light); color: var(--muted); }
 input[type=checkbox], input[type=radio] { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--navy); }
 .check { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; line-height: 1.4; font-weight: 400; color: var(--ink); cursor: pointer; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -100,6 +100,11 @@ input[type=checkbox], input[type=radio] { flex: none; width: 18px; height: 18px;
 .formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; margin-top: 20px; }
 .formgrid .full { grid-column: 1 / -1; }
 .formgrid > .line { align-self: end; }
+.ai { margin-top: -10px; }
+.formgrid:has(> .ai) + .extra { margin-top: 24px; }
+.ai .btn .ic { color: var(--gold-ink); }
+.ai-box { margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: var(--r1); background: var(--light); }
+.ai-box > * + * { margin-top: 10px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 24px; }
 .pass { display: flex; justify-content: flex-end; margin-top: 4px; }
 
