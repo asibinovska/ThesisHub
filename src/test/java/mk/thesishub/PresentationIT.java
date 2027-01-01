@@ -1,6 +1,9 @@
 package mk.thesishub;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -159,5 +162,81 @@ class PresentationIT extends WebFlowIT {
     act(2, "MENTOR", 13, "correct", "feedback", "Прво\nВторо");
     String draft = value("select id::text from thesis_drafts where request_id=13");
     assertTrue(page(12, "STUDENT", "/thesis-builder/" + draft).matches("(?s).*<p class=\"topic-note multiline\">[^\n]*Прво\nВторо</p>.*"));
+  }
+
+  @Test
+  @DisplayName("Секој настан од согласноста има свој назив и најновиот е прв")
+  void historyNamesEveryEventDifferently() throws Exception {
+    act(2, "MENTOR", 4, "review");
+    act(2, "MENTOR", 4, "accept");
+    act(7, "STUDENT", 4, "confirmReady");
+    act(2, "MENTOR", 4, "confirmReady");
+    String text = history(page(7, "STUDENT", "/student/requests/4"));
+    int previous = -1;
+    for (String title : List.of("Завршена прелиминарна согласност", "Студентот потврди подготвеност",
+        "Прифатен предлог", "Започнато разгледување", "Поднесено")) {
+      int at = text.indexOf("<strong>" + title + "</strong>");
+      assertTrue(at > previous, title);
+      previous = at;
+    }
+  }
+
+  @Test
+  @DisplayName("Откажана согласност не се прикажува како прифатен предлог")
+  void cancelledAgreementHasItsOwnEvent() throws Exception {
+    act(2, "MENTOR", 4, "review");
+    act(2, "MENTOR", 4, "accept");
+    act(7, "STUDENT", 4, "cancel", "feedback", "Промена на темата");
+    String text = history(page(2, "MENTOR", "/mentor/requests/4"));
+    assertTrue(text.contains("<strong>Откажана согласност</strong>"));
+    assertTrue(text.contains("Промена на темата"));
+  }
+
+  @Test
+  @DisplayName("Активен филтер се отстранува со врска што ги задржува другите")
+  void activeFiltersAreRemovableLinks() throws Exception {
+    String text = mvc.perform(get(java.net.URI.create("/topics?area=1&level=ADVANCED&q=Java%20%26%20SQL")))
+        .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    assertTrue(text.contains("href=\"/topics?level=ADVANCED&amp;q=Java%20%26%20SQL\""), "Областа не се отстранува сама");
+    assertTrue(text.contains("„Java &amp; SQL“"));
+  }
+
+  @Test
+  @DisplayName("Филтерот по ментор не открива име на студент")
+  void mentorFilterDoesNotRevealStudents() throws Exception {
+    String student = value("select first_name from users where id=7");
+    assertFalse(guest("/topics?mentor=7").contains(student));
+    assertTrue(guest("/topics?mentor=2").contains(value("select last_name from users where id=2")));
+  }
+
+  @Test
+  @DisplayName("Почетната дозволува препораки без избрана технологија")
+  void homeMatchAcceptsNoTechnology() throws Exception {
+    var session = new org.springframework.mock.web.MockHttpSession();
+    mvc.perform(post("/thesis-match").session(session).with(csrf()).param("area", "1").param("tech", "")
+        .param("kind", "PRACTICAL").param("level", "INTERMEDIATE").param("time", "6")).andExpect(status().is3xxRedirection());
+    String text = mvc.perform(get("/thesis-match/results").session(session))
+        .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    assertTrue(text.contains("Твоите персонализирани препораки"));
+    assertTrue(text.contains("Без искуство со технологии"));
+  }
+
+  @Test
+  @DisplayName("„Чекаат одлука“ ги содржи само неодлучените предлози")
+  void waitingFilterShowsUndecidedRequests() throws Exception {
+    assertTrue(page(2, "MENTOR", "/mentor/requests?status=waiting").contains("/mentor/requests/4\""));
+    act(2, "MENTOR", 4, "review");
+    act(2, "MENTOR", 4, "correct", "feedback", "Дополни ја целта");
+    assertFalse(page(2, "MENTOR", "/mentor/requests?status=waiting").contains("/mentor/requests/4\""));
+  }
+
+  @Test
+  @DisplayName("Образложението на менторот не го менува називот на настанот")
+  void feedbackTextDoesNotRenameTheEvent() throws Exception {
+    act(2, "MENTOR", 4, "review");
+    act(2, "MENTOR", 4, "reject", "feedback", "Нема услов за Завршена прелиминарна согласност.");
+    String text = history(page(7, "STUDENT", "/student/requests/4"));
+    assertTrue(text.contains("<strong>Одбиен предлог</strong>"));
+    assertFalse(text.contains("<strong>Завршена прелиминарна согласност</strong>"));
   }
 }

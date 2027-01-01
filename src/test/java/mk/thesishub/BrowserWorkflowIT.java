@@ -229,7 +229,11 @@ class BrowserWorkflowIT extends IsolatedDatabaseIT {
     click("[value=review]");
     confirm("[value=accept]");
     assertText("main", "Постигната е првична согласност");
-    stepper(List.of("✓", "✓", "✓", "✓"), null);
+    login("student", SAMPLE_PASSWORD);
+    open("/student/requests/" + id);
+    assertEquals(List.of("Избор", "Предлог", "Разгледување"),
+        all(".path .done b").stream().map(WebElement::getText).toList());
+    assertEquals("Согласност", find(".path [aria-current=step] b").getText());
   }
 
   @Test
@@ -465,7 +469,7 @@ class BrowserWorkflowIT extends IsolatedDatabaseIT {
   private String value(String name) { return wait.until(refreshed(d -> find("[name=" + name + "]").getDomProperty("value"))); }
   private String attr(String selector, String name) { return wait.until(refreshed(d -> find(selector).getAttribute(name))); }
   private void fill(String name, String value) {
-    var input = find("[name=" + name + "]");
+    var input = find("[name=" + name + "]:not([type=hidden])");
     input.clear();
     input.sendKeys(value);
   }
