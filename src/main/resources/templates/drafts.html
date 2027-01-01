@@ -1,19 +1,46 @@
-<div th:fragment="body" class="studio public"><div class="wrap">
-    <div class="pagehead hd"><div><h1>Мои нацрти</h1><p class="lead">Менторот не ги гледа додека не ги поднесеш.</p></div><a class="btn primary" href="/thesis-builder">Нов предлог</a></div>
-    <div class="empty" th:if="${drafts.empty}"><svg th:replace="~{parts::icon('edit','l')}"></svg><h2>Уште немаш нацрт</h2><p>Тука ќе се појават твоите идеи.</p>
-        <div class="line"><a class="btn outline" href="/topics">Разгледај теми</a></div></div>
-    <div class="box rows" th:if="${!drafts.empty}">
-        <article th:each="d:${drafts}" th:with="url=|/thesis-builder/${d.id}|">
-            <div><h3><a th:href="${url}" th:text="${d.name()}"></a></h3>
-                <small>[[${d.requestId==null?'Нацрт':'Испратен'}]], чекор [[${d.step}]] од 3, [[${d.percent()}]]% задолжителни полиња, зачуван [[${#temporals.format(d.updated,'dd.MM.yyyy HH:mm')}]]</small></div>
-            <div class="acts"><a class="btn soft small" th:href="${url}" th:text="${d.requestId==null?'Продолжи':'Види барање'}"></a>
-                <a class="btn text small" th:if="${d.requestId==null}" th:href="|${url}?step=3|">Преглед</a>
-                <a class="btn text small" th:href="|${url}/pdf|">Преземи PDF</a></div>
-            <details th:if="${d.requestId==null}"><summary>Преименувај или избриши</summary>
-                <form method="post" th:action="@{${url}}" class="line"><input type="hidden" name="n" th:value="${d.step}"><input type="hidden" name="revision" th:value="${d.revision}">
-                    <label>Нов наслов<input name="title" maxlength="250" th:value="${d.name()}"></label>
-                    <button class="btn outline" name="op" value="rename">Преименувај</button>
-                    <button class="btn danger" name="op" value="delete" data-confirm="Нацртот ќе биде избришан и не може да се врати.">Избриши нацрт</button></form></details>
-        </article>
+<div th:fragment="body" class="studio public">
+    <div class="wrap">
+        <div class="pagehead hd">
+            <div>
+                <h1>Мои нацрти</h1>
+                <p class="lead">Менторот не ги гледа додека не ги поднесеш.</p>
+            </div>
+            <a class="btn primary" href="/thesis-builder">Нов предлог</a>
+        </div>
+        <div class="empty" th:if="${drafts.empty}">
+            <svg th:replace="~{parts::icon('edit','l')}"></svg>
+            <h2>Уште немаш нацрт</h2>
+            <p>Тука ќе се појават твоите идеи.</p>
+            <div class="line"><a class="btn outline" href="/topics">Разгледај теми</a></div>
+        </div>
+        <div class="box rows" th:if="${!drafts.empty}">
+            <article th:each="d:${drafts}" th:with="url=|/thesis-builder/${d.id}|">
+                <div>
+                    <h3><a th:href="${url}" th:text="${d.name()}"></a></h3>
+                    <small>[[${d.requestId==null?'Нацрт':'Испратен'}]], чекор [[${d.step}]] од 3, [[${d.percent()}]]%
+                    задолжителни полиња, зачуван [[${#temporals.format(d.updated,'dd.MM.yyyy HH:mm')}]]</small>
+                </div>
+                <div class="acts">
+                    <a class="btn soft small" th:href="${url}" th:text="${d.requestId==null?'Продолжи':'Види барање'}"></a>
+                    <a class="btn text small" th:if="${d.requestId==null}" th:href="|${url}?step=3|">Преглед</a>
+                    <a class="btn text small" th:href="|${url}/pdf|">Преземи PDF</a>
+                </div>
+                <details th:if="${d.requestId==null}">
+                    <summary>Преименувај или избриши</summary>
+                    <form method="post" th:action="@{${url}}" class="line">
+                        <input type="hidden" name="n" th:value="${d.step}">
+                        <input type="hidden" name="revision" th:value="${d.revision}">
+                        <label>Нов наслов<input name="title" maxlength="250" th:value="${d.name()}"></label>
+                        <button class="btn outline" name="op" value="rename">Преименувај</button>
+                        <button class="btn danger"
+                                name="op"
+                                value="delete"
+                                data-confirm="Нацртот ќе биде избришан и не може да се врати.">
+                            Избриши нацрт
+                        </button>
+                    </form>
+                </details>
+            </article>
+        </div>
     </div>
-</div></div>
+</div>

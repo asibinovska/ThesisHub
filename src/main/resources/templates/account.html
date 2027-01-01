@@ -1,16 +1,59 @@
 <div th:fragment="body">
     <a class="crumb" href="/admin/users"><svg th:replace="~{parts::icon('chevron','')}"></svg>Корисници</a>
-    <div class="hd"><div><h1 th:text="${u.name()}"></h1><p>[[${labels[u.role]}]], [[${u.email}]]</p></div><a class="btn outline" th:href="|/admin/users/${u.id}/edit|">Уреди</a></div>
-    <section class="panel formcard"><h2>Сметка</h2>
-        <dl class="kv"><div><dt>Состојба</dt><dd th:text="${u.active?'Активна':'Неактивна'}"></dd></div>
-            <div><dt>Креирана</dt><dd th:text="${#temporals.format(u.created,'dd.MM.yyyy')}"></dd></div>
-            <div th:if="${s!=null}"><dt>Индекс и студиска програма</dt><dd>[[${s.studentIndex}]], [[${s.program}]]</dd></div>
-            <div th:if="${m!=null and u.active and m.profileId==null}"><dt>Јавна страница</dt><dd><a th:href="|/mentors/${c.canonical(u.id)}|">Профил на менторот</a></dd></div>
-            <div th:if="${m!=null and m.profileId!=null}"><dt>Академски податоци</dt><dd><a th:href="|/mentors/${m.profileId}|">Поврзан академски профил</a></dd></div></dl></section>
-    <form class="panel formcard stack" method="post" th:action="@{${path}}" th:if="${m!=null and !m.sample and m.source==null and m.profileId==null}">
-        <input type="hidden" name="key" th:value="${u.id}"><h2>Поврзување со јавен профил</h2>
-        <label>Поврзи со потврден јавен профил<select required name="profile"><option value="">Избери по проверка на идентитетот</option>
-            <option th:each="person:${c.professors()}" th:value="${person.id}" th:text="${c.users[person.id].name()}"></option></select></label>
-        <div class="actions"><button class="btn primary" name="action" value="linkProfile" data-confirm="Потврден е идентитетот на менторот?">Поврзи профил</button></div>
+    <div class="hd">
+        <div>
+            <h1 th:text="${u.name()}"></h1>
+            <p>[[${labels[u.role]}]], [[${u.email}]]</p>
+        </div>
+        <a class="btn outline" th:href="|/admin/users/${u.id}/edit|">Уреди</a>
+    </div>
+    <section class="panel formcard">
+        <h2>Сметка</h2>
+        <dl class="kv">
+            <div>
+                <dt>Состојба</dt>
+                <dd th:text="${u.active?'Активна':'Неактивна'}"></dd>
+            </div>
+            <div>
+                <dt>Креирана</dt>
+                <dd th:text="${#temporals.format(u.created,'dd.MM.yyyy')}"></dd>
+            </div>
+            <div th:if="${s!=null}">
+                <dt>Индекс и студиска програма</dt>
+                <dd>[[${s.studentIndex}]], [[${s.program}]]</dd>
+            </div>
+            <div th:if="${m!=null and u.active and m.profileId==null}">
+                <dt>Јавна страница</dt>
+                <dd><a th:href="|/mentors/${c.canonical(u.id)}|">Профил на менторот</a></dd>
+            </div>
+            <div th:if="${m!=null and m.profileId!=null}">
+                <dt>Академски податоци</dt>
+                <dd><a th:href="|/mentors/${m.profileId}|">Поврзан академски профил</a></dd>
+            </div>
+        </dl>
+    </section>
+    <form class="panel formcard stack"
+          method="post"
+          th:action="@{${path}}"
+          th:if="${m!=null and !m.sample and m.source==null and m.profileId==null}">
+        <input type="hidden" name="key" th:value="${u.id}">
+        <h2>Поврзување со јавен профил</h2>
+        <label>
+            Поврзи со потврден јавен профил
+            <select required name="profile">
+                <option value="">Избери по проверка на идентитетот</option>
+                <option th:each="person:${c.professors()}"
+                        th:value="${person.id}"
+                        th:text="${c.users[person.id].name()}"></option>
+            </select>
+        </label>
+        <div class="actions">
+            <button class="btn primary"
+                    name="action"
+                    value="linkProfile"
+                    data-confirm="Потврден е идентитетот на менторот?">
+                Поврзи профил
+            </button>
+        </div>
     </form>
 </div>

@@ -1,10 +1,20 @@
 <div th:fragment="body" class="public about">
-    <section class="hero"><div class="wrap">
-        <div><h1>За ThesisHub</h1>
-            <p class="lead">Независна студентска апликација за избор на дипломска тема, запознавање потенцијални ментори и подготовка на предлог за прв разговор.</p>
-            <div class="line"><a class="btn primary big" href="/topics">Разгледај теми</a><a class="btn outline big" href="/mentors">Пронајди ментор</a></div></div>
-        <div th:replace="~{parts::book('Твојот наслов','Твоето име','')}"></div>
-    </div></section>
+    <section class="hero">
+        <div class="wrap">
+            <div>
+                <h1>За ThesisHub</h1>
+                <p class="lead">
+                    Независна студентска апликација за избор на дипломска тема, запознавање потенцијални ментори и
+                    подготовка на предлог за прв разговор.
+                </p>
+                <div class="line">
+                    <a class="btn primary big" href="/topics">Разгледај теми</a>
+                    <a class="btn outline big" href="/mentors">Пронајди ментор</a>
+                </div>
+            </div>
+            <div th:replace="~{parts::book('Твојот наслов','Твоето име','')}"></div>
+        </div>
+    </section>
     <div class="wrap">
         <div class="stats sec">
             <div><b>[[${c.origins('IDEA')}]]</b> Илустративни идеи</div>
@@ -14,46 +24,92 @@
         </div>
         <section class="cols sec">
             <div><h2 class="serif">Зошто ThesisHub?</h2></div>
-            <div class="stack"><p>Две теми може да звучат слично, а да бараат различна работа. За едната можеби ќе развиваш апликација, за другата ќе споредуваш методи врз податоци.</p>
-                <p>Со заеднички преглед на целите, технологиите и очекуваните резултати можеш да одбереш задача што одговара на твоето искуство.</p></div>
+            <div class="stack">
+                <p>
+                    Две теми може да звучат слично, а да бараат различна работа. За едната можеби ќе развиваш
+                    апликација, за другата ќе споредуваш методи врз податоци.
+                </p>
+                <p>
+                    Со заеднички преглед на целите, технологиите и очекуваните резултати можеш да одбереш задача што
+                    одговара на твоето искуство.
+                </p>
+            </div>
         </section>
-        <section class="sec"><h2>Како се користи</h2>
+        <section class="sec">
+            <h2>Како се користи</h2>
             <div class="cols pagehead">
-                <article class="panel stack"><h3>За студенти</h3>
-                    <ul class="tick"><li>Филтрирај ги темите и спореди најмногу три во една табела.</li>
+                <article class="panel stack">
+                    <h3>За студенти</h3>
+                    <ul class="tick">
+                        <li>Филтрирај ги темите и спореди најмногу три во една табела.</li>
                         <li>Провери ги интересите, предметите и консултациите на професорите.</li>
                         <li>Аплицирај за објавена тема или подготви сопствен предлог.</li>
-                        <li>Зачувај нацрт, преземи PDF и следи ги одлуките.</li></ul>
-                    <a class="btn outline" th:if="${c.me==null or c.role('STUDENT')}" href="/thesis-builder">Подготви предлог</a></article>
-                <article class="panel stack"><h3>За овластени ментори</h3>
-                    <ul class="tick"><li>Додај академски области и означи дали примаш барања.</li>
+                        <li>Зачувај нацрт, преземи PDF и следи ги одлуките.</li>
+                    </ul>
+                    <a class="btn outline" th:if="${c.me==null or c.role('STUDENT')}" href="/thesis-builder">
+                        Подготви предлог
+                    </a>
+                </article>
+                <article class="panel stack">
+                    <h3>За овластени ментори</h3>
+                    <ul class="tick">
+                        <li>Додај академски области и означи дали примаш барања.</li>
                         <li>Објави тема со цел, предзнаења и очекувани резултати.</li>
                         <li>Прочитај ги мотивациите и предложените идеи.</li>
-                        <li>Побарај корекции или изрази првична согласност.</li></ul>
-                    <a class="btn outline" href="/mentors">Преглед на ментори</a></article>
+                        <li>Побарај корекции или изрази првична согласност.</li>
+                    </ul>
+                    <a class="btn outline" href="/mentors">Преглед на ментори</a>
+                </article>
             </div>
-            <p class="notice">Јавниот каталог прикажува проверени академски профили и означени илустративни идеи. Јавните профили на наставниците од ФИНКИ служат само за информирање.</p>
+            <p class="notice">
+                Јавниот каталог прикажува проверени академски профили и означени илустративни идеи. Јавните профили на
+                наставниците од ФИНКИ служат само за информирање.
+            </p>
         </section>
         <section class="cols sec">
-            <div class="stack"><h2 class="serif">Како функционира Thesis Match?</h2>
-                <p>Системот ги собира поените за секој критериум што си го внесол/ла и ги подредува темите според совпаѓањето. Правилата се исти за сите и секоја оценка може да се провери.</p>
-                <a class="btn outline" href="/thesis-match">Пробај Thesis Match</a></div>
+            <div class="stack">
+                <h2 class="serif">Како функционира Thesis Match?</h2>
+                <p>
+                    Системот ги собира поените за секој критериум што си го внесол/ла и ги подредува темите според
+                    совпаѓањето. Правилата се исти за сите и секоја оценка може да се провери.
+                </p>
+                <a class="btn outline" href="/thesis-match">Пробај Thesis Match</a>
+            </div>
             <ul class="weights panel" th:insert="~{home::weights}"></ul>
         </section>
-        <section class="sec"><div class="sec-head"><div><h2>Од идеја до официјална пријава</h2>
-            <p>ThesisHub завршува со првичната согласност. За официјална пријава следи ја <a href="https://finki.ukim.mk/procedura-za-diplomska-rabota/">постапката на ФИНКИ</a>.</p></div></div>
-            <ol class="route" th:insert="~{home::route}"></ol></section>
-        <section class="sec"><h2>Академска реализација</h2>
+        <section class="sec">
+            <div class="sec-head">
+                <div>
+                    <h2>Од идеја до официјална пријава</h2>
+                    <p>
+                        ThesisHub завршува со првичната согласност. За официјална пријава следи ја <a
+                                href="https://finki.ukim.mk/procedura-za-diplomska-rabota/">постапката на ФИНКИ</a>.
+                    </p>
+                </div>
+            </div>
+            <ol class="route" th:insert="~{home::route}"></ol>
+        </section>
+        <section class="sec">
+            <h2>Академска реализација</h2>
             <div class="stats facts-gap">
                 <div><small>Автор на проектот</small> Ангела Сибиновска, 233033</div>
-                <div><small>Ментор</small> 
+                <div>
+                    <small>Ментор</small>
                     <th:block th:with="ivan=${c.directory().^[source=='https://finki.ukim.mk/kadar/d-r-ivan-kitanovski/']}">
-                        <a th:if="${ivan!=null}" th:href="|/mentors/${ivan.id}|">Иван Китановски</a><span th:if="${ivan==null}">Иван Китановски</span>
-                    </th:block></div>
-                <div><small>Академска поддршка</small> <a href="https://finki.ukim.mk/kadar/marko-petrov/">Марко Петров</a></div>
+                        <a th:if="${ivan!=null}" th:href="|/mentors/${ivan.id}|">Иван Китановски</a><span
+                                th:if="${ivan==null}">Иван Китановски</span>
+                    </th:block>
+                </div>
+                <div>
+                    <small>Академска поддршка</small>
+                    <a href="https://finki.ukim.mk/kadar/marko-petrov/">Марко Петров</a>
+                </div>
                 <div><small>Институција</small> Факултет за информатички науки и компјутерско инженерство, УКИМ</div>
             </div>
-            <p class="note">ThesisHub е развиен како индивидуален академски проект во рамките на ФИНКИ – УКИМ. Платформата е независна и не претставува официјален информациски систем на факултетот.</p>
+            <p class="note">
+                ThesisHub е развиен како индивидуален академски проект во рамките на ФИНКИ – УКИМ. Платформата е
+                независна и не претставува официјален информациски систем на факултетот.
+            </p>
         </section>
     </div>
 </div>

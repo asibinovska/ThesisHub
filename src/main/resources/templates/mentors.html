@@ -1,31 +1,65 @@
 <div th:fragment="body" class="wrap public">
-    <div class="pagehead"><h1 th:text="${demo?'Демо-ментори':'Ментори'}"></h1>
-        <p class="lead" th:text="${demo?'Измислени сметки за проба на целиот тек, од предлог до согласност.':'Академски профили на професори од ФИНКИ, со јавно објавени податоци. За можноста за менторство контактирај го професорот.'}"></p></div>
+    <div class="pagehead">
+        <h1 th:text="${demo?'Демо-ментори':'Ментори'}"></h1>
+        <p class="lead"
+           th:text="${demo?'Измислени сметки за проба на целиот тек, од предлог до согласност.':'Академски профили на професори од ФИНКИ, со јавно објавени податоци. За можноста за менторство контактирај го професорот.'}"></p>
+    </div>
     <nav class="tabs" aria-label="Вид профил" th:if="${c.sampleWorkflows}">
         <a href="/mentors" th:attr="aria-current=${demo?null:'true'}">Јавни профили</a>
         <a href="/mentors?mode=demo" th:attr="aria-current=${demo?'true':null}">Демо-ментори</a>
     </nav>
-    <form class="filters resline-block" role="search"><input th:if="${demo}" type="hidden" name="mode" value="demo">
+    <form class="filters resline-block" role="search">
+        <input th:if="${demo}" type="hidden" name="mode" value="demo">
         <div class="bar" th:classappend="${demo?'four':'three'}">
-            <label>Пребарување<input name="q" type="search" autocomplete="off" placeholder="Име или истражувачки интерес…" th:value="${param.q}"></label>
-            <label>Академска област<select name="area">
-                <option value="">Сите области</option>
-                <option th:each="a:${c.options()}" th:value="${a.id}" th:selected="${param.area!=null and param.area[0]==a.id.toString()}" th:text="${a.name}"></option>
-            </select></label>
-            <label th:if="${demo}">Достапност<select name="status">
-                <option value="">Сите</option>
-                <option value="true" th:selected="${param.status!=null and param.status[0]=='true'}">Прифаќа барања</option>
-                <option value="false" th:selected="${param.status!=null and param.status[0]=='false'}">Не прифаќа барања</option>
-            </select></label>
+            <label>
+                Пребарување
+                <input name="q"
+                       type="search"
+                       autocomplete="off"
+                       placeholder="Име или истражувачки интерес…"
+                       th:value="${param.q}">
+            </label>
+            <label>
+                Академска област
+                <select name="area">
+                    <option value="">Сите области</option>
+                    <option th:each="a:${c.options()}"
+                            th:value="${a.id}"
+                            th:selected="${param.area!=null and param.area[0]==a.id.toString()}"
+                            th:text="${a.name}"></option>
+                </select>
+            </label>
+            <label th:if="${demo}">
+                Достапност
+                <select name="status">
+                    <option value="">Сите</option>
+                    <option value="true" th:selected="${param.status!=null and param.status[0]=='true'}">
+                        Прифаќа барања
+                    </option>
+                    <option value="false" th:selected="${param.status!=null and param.status[0]=='false'}">
+                        Не прифаќа барања
+                    </option>
+                </select>
+            </label>
             <button class="btn primary">Примени филтри</button>
         </div>
     </form>
-    <div class="resline"><p class="count" th:text="${total} + (${total%10==1 and total%100!=11} ? ' профил' : ' профили')"></p>
-        <a th:if="${!#strings.isEmpty(param.q) or !#strings.isEmpty(param.area) or !#strings.isEmpty(param.status)}" th:href="${demo?'/mentors?mode=demo':'/mentors'}">Исчисти филтри</a></div>
+    <div class="resline">
+        <p class="count" th:text="${total} + (${total%10==1 and total%100!=11} ? ' профил' : ' профили')"></p>
+        <a th:if="${!#strings.isEmpty(param.q) or !#strings.isEmpty(param.area) or !#strings.isEmpty(param.status)}"
+           th:href="${demo?'/mentors?mode=demo':'/mentors'}">
+            Исчисти филтри
+        </a>
+    </div>
     <h2 class="visually-hidden">Резултати</h2>
-    <div class="empty" th:if="${total==0}"><svg th:replace="~{parts::icon('people','l')}"></svg>
-        <h2>Нема ментор за ова пребарување</h2><p>Провери го името или избери друга област.</p>
-        <div class="line"><a class="btn primary" th:href="${demo?'/mentors?mode=demo':'/mentors'}">Исчисти го пребарувањето</a></div></div>
+    <div class="empty" th:if="${total==0}">
+        <svg th:replace="~{parts::icon('people','l')}"></svg>
+        <h2>Нема ментор за ова пребарување</h2>
+        <p>Провери го името или избери друга област.</p>
+        <div class="line">
+            <a class="btn primary" th:href="${demo?'/mentors?mode=demo':'/mentors'}">Исчисти го пребарувањето</a>
+        </div>
+    </div>
     <div class="people three">
         <th:block th:each="m:${rows}"><article th:replace="~{parts::mentor(${m})}"></article></th:block>
     </div>

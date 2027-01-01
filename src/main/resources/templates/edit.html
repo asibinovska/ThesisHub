@@ -1,36 +1,125 @@
 <div th:fragment="body">
     <a class="crumb" href="/mentor/topics"><svg th:replace="~{parts::icon('chevron','')}"></svg>Мои теми</a>
-    <div class="hd"><div><h1 th:text="${t.id==null?'Нова дипломска тема':'Уреди тема'}"></h1><p>Сите полиња се задолжителни. Нацртот го гледаш само ти.</p></div></div>
+    <div class="hd">
+        <div>
+            <h1 th:text="${t.id==null?'Нова дипломска тема':'Уреди тема'}"></h1>
+            <p>Сите полиња се задолжителни. Нацртот го гледаш само ти.</p>
+        </div>
+    </div>
     <form class="panel formcard" method="post" th:action="@{${path}}">
         <input type="hidden" name="version" th:value="${t.version}"><input type="hidden" name="key" th:value="${t.id}">
         <h2>Основни податоци</h2>
         <div class="formgrid">
-            <label class="full">Наслов<input type="text" name="title" maxlength="250" required autocomplete="off" th:value="${old!=null and old.containsKey('title')?old['title']:t.title}"></label>
-            <label>Академска област<select name="area" required><option value="">Избери област</option>
-                <option th:each="a:${c.options()}" th:if="${c.mentors[c.id()].has(a.id)}" th:value="${a.id}" th:selected="${a.id.toString()==(old!=null?old['area']:(t.areaId==null?'':t.areaId.toString()))}" th:text="${a.name}"></option></select></label>
-            <label>Тип на тема<select name="kind" required><option value="">Избери тип</option>
-                <option th:each="k:${ {'PRACTICAL','RESEARCH','THEORETICAL','MIXED'} }" th:value="${k}" th:text="${labels[k]}" th:selected="${(old!=null?old['kind']:t.kind)==k}"></option></select></label>
-            <label>Ниво<select required name="difficulty"><option value="">Избери ниво</option>
-                <option th:each="v:${levels}" th:value="${v}" th:selected="${(old!=null?old['difficulty']:t.difficulty)==v}" th:text="${labels.get(v)}"></option></select></label>
-            <label>Времетраење во месеци<input required name="months" min="1" max="36" type="number" th:value="${old!=null?old['months']:t.estimatedMonths}"></label>
-            <label class="full">Краток опис<small>Се прикажува на картичката во каталогот.</small><input type="text" name="summary" maxlength="3000" required th:value="${old!=null and old.containsKey('summary')?old['summary']:t.summary}"></label>
+            <label class="full">
+                Наслов
+                <input type="text"
+                       name="title"
+                       maxlength="250"
+                       required
+                       autocomplete="off"
+                       th:value="${old!=null and old.containsKey('title')?old['title']:t.title}">
+            </label>
+            <label>
+                Академска област
+                <select name="area" required>
+                    <option value="">Избери област</option>
+                    <option th:each="a:${c.options()}"
+                            th:if="${c.mentors[c.id()].has(a.id)}"
+                            th:value="${a.id}"
+                            th:selected="${a.id.toString()==(old!=null?old['area']:(t.areaId==null?'':t.areaId.toString()))}"
+                            th:text="${a.name}"></option>
+                </select>
+            </label>
+            <label>
+                Тип на тема
+                <select name="kind" required>
+                    <option value="">Избери тип</option>
+                    <option th:each="k:${ {'PRACTICAL','RESEARCH','THEORETICAL','MIXED'} }"
+                            th:value="${k}"
+                            th:text="${labels[k]}"
+                            th:selected="${(old!=null?old['kind']:t.kind)==k}"></option>
+                </select>
+            </label>
+            <label>
+                Ниво
+                <select required name="difficulty">
+                    <option value="">Избери ниво</option>
+                    <option th:each="v:${levels}"
+                            th:value="${v}"
+                            th:selected="${(old!=null?old['difficulty']:t.difficulty)==v}"
+                            th:text="${labels.get(v)}"></option>
+                </select>
+            </label>
+            <label>
+                Времетраење во месеци
+                <input required
+                       name="months"
+                       min="1"
+                       max="36"
+                       type="number"
+                       th:value="${old!=null?old['months']:t.estimatedMonths}">
+            </label>
+            <label class="full">
+                Краток опис
+                <small>Се прикажува на картичката во каталогот.</small>
+                <input type="text"
+                       name="summary"
+                       maxlength="3000"
+                       required
+                       th:value="${old!=null and old.containsKey('summary')?old['summary']:t.summary}">
+            </label>
         </div>
         <h2 class="part-head">Содржина</h2>
         <div class="formgrid">
-            <label class="full">Детален опис<textarea rows="5" name="description" maxlength="3000" required th:text="${old!=null and old.containsKey('description')?old['description']:t.description}"></textarea></label>
+            <label class="full">
+                Детален опис
+                <textarea rows="5"
+                          name="description"
+                          maxlength="3000"
+                          required
+                          th:text="${old!=null and old.containsKey('description')?old['description']:t.description}"></textarea>
+            </label>
             <th:block th:replace="~{parts::ai('description')}"/>
-            <label class="full">Цел на дипломската работа<textarea rows="3" name="objective" maxlength="3000" required th:text="${old!=null and old.containsKey('objective')?old['objective']:t.objective}"></textarea></label>
-            <label>Потребни предзнаења<textarea rows="4" name="requirements" maxlength="3000" required th:text="${old!=null and old.containsKey('requirements')?old['requirements']:t.requirements}"></textarea></label>
-            <label>Очекувани резултати<textarea rows="4" name="outcome" maxlength="3000" required th:text="${old!=null and old.containsKey('outcome')?old['outcome']:t.outcome}"></textarea></label>
+            <label class="full">
+                Цел на дипломската работа
+                <textarea rows="3"
+                          name="objective"
+                          maxlength="3000"
+                          required
+                          th:text="${old!=null and old.containsKey('objective')?old['objective']:t.objective}"></textarea>
+            </label>
+            <label>
+                Потребни предзнаења
+                <textarea rows="4"
+                          name="requirements"
+                          maxlength="3000"
+                          required
+                          th:text="${old!=null and old.containsKey('requirements')?old['requirements']:t.requirements}"></textarea>
+            </label>
+            <label>
+                Очекувани резултати
+                <textarea rows="4"
+                          name="outcome"
+                          maxlength="3000"
+                          required
+                          th:text="${old!=null and old.containsKey('outcome')?old['outcome']:t.outcome}"></textarea>
+            </label>
         </div>
         <h2 class="part-head">Предложени технологии</h2>
         <div th:replace="~{guide::tools('edit')}"></div>
         <div class="bnav">
             <th:block th:if="${t.id==null or t.status=='DRAFT'}">
                 <button name="action" value="save" class="btn outline">Зачувај како нацрт</button>
-                <button name="action" value="savePublish" data-confirm="Темата ќе биде видлива за студентите и ќе прима апликации." class="btn primary">Објави тема</button>
+                <button name="action"
+                        value="savePublish"
+                        data-confirm="Темата ќе биде видлива за студентите и ќе прима апликации."
+                        class="btn primary">
+                    Објави тема
+                </button>
             </th:block>
-            <button class="btn primary" name="action" value="save" th:if="${t.status=='AVAILABLE'}">Зачувај промени</button>
+            <button class="btn primary" name="action" value="save" th:if="${t.status=='AVAILABLE'}">
+                Зачувај промени
+            </button>
             <a class="btn text" href="/mentor/topics">Откажи</a>
         </div>
     </form>

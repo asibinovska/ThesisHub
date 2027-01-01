@@ -1,6 +1,14 @@
 <div th:fragment="body">
-    <div class="hd"><div><h1>Мои теми</h1><p>Студентите ги гледаат само објавените теми.</p></div><a href="/mentor/topics/new" class="btn primary">Нова дипломска тема</a></div>
-    <section class="box"><h2 class="visually-hidden">Список на теми</h2>
+    <div class="hd">
+        <div>
+            <h1>Мои теми</h1>
+            <p>Студентите ги гледаат само објавените теми.</p>
+        </div>
+        <a href="/mentor/topics/new" class="btn primary">Нова дипломска тема</a>
+    </div>
+    <section class="box">
+        <h2 class="visually-hidden">Список на теми</h2>
         <p class="nores" th:if="${own.empty}">Немаш креирано теми.</p>
-        <th:block th:if="${!own.empty}"><table th:replace="~{parts::ownTopics}"></table></th:block></section>
+        <th:block th:if="${!own.empty}"><table th:replace="~{parts::ownTopics}"></table></th:block>
+    </section>
 </div>

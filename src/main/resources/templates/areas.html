@@ -1,18 +1,85 @@
 <div th:fragment="body">
-    <div class="hd"><div><h1>Академски области</h1><p>Неактивна област не може да се избере за нови теми и профили.</p></div></div>
-    <div class="review"><section class="box"><h2 class="visually-hidden">Список на области</h2>
-        <table class="tbl"><caption class="visually-hidden">Академски области</caption>
-            <thead><tr><th scope="col">Област</th><th scope="col">Теми</th><th scope="col">Состојба</th><th scope="col"><span class="visually-hidden">Дејства</span></th></tr></thead>
-            <tbody><tr th:each="item:${c.areas.values()}"><td><span class="ttl" th:text="${item.name}"></span><small class="note" th:text="${item.description}"></small></td>
-                <td data-l="Теми" th:text="${counts[item.id]?:0}"></td><td><span class="pill" th:classappend="${item.active?'on':'off'}" th:text="${item.active?'Активна':'Неактивна'}"></span></td>
-                <td><div class="acts"><a class="btn text small" th:href="|/admin/areas/${item.id}/edit|" th:aria-label="|Уреди: ${item.name}|">Уреди</a>
-                    <form method="post" th:action="@{/admin/areas}"><input type="hidden" name="key" th:value="${item.id}">
-                        <button name="action" value="toggleArea" class="btn text small" th:classappend="${item.active?'danger':''}" th:attr="data-confirm=|${item.active?'Деактивирај':'Активирај'} ја областа „${item.name}“?|"
-                            th:aria-label="|${item.active?'Деактивирај':'Активирај'}: ${item.name}|" th:text="${item.active?'Деактивирај':'Активирај'}"></button></form></div></td></tr></tbody></table></section>
-        <aside><form class="panel stack" method="post" th:action="@{${path}}">
-            <h2 th:text="${a.id==null?'Нова област':'Уреди област'}"></h2><input type="hidden" name="key" th:value="${a.id}">
-            <label>Име<input type="text" name="name" maxlength="3000" required th:value="${old!=null and old.containsKey('name')?old['name']:a.name}"></label>
-            <label>Опис (изборно)<textarea rows="3" name="description" maxlength="3000" th:text="${old!=null and old.containsKey('description')?old['description']:a.description}"></textarea></label>
-            <div class="actions"><button class="btn primary" name="action" value="area" th:text="${a.id==null?'Додај област':'Зачувај промени'}"></button>
-                <a class="btn text" th:if="${a.id!=null}" href="/admin/areas">Откажи</a></div></form></aside></div>
+    <div class="hd">
+        <div>
+            <h1>Академски области</h1>
+            <p>Неактивна област не може да се избере за нови теми и профили.</p>
+        </div>
+    </div>
+    <div class="review">
+        <section class="box">
+            <h2 class="visually-hidden">Список на области</h2>
+            <table class="tbl">
+                <caption class="visually-hidden">Академски области</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Област</th>
+                        <th scope="col">Теми</th>
+                        <th scope="col">Состојба</th>
+                        <th scope="col"><span class="visually-hidden">Дејства</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item:${c.areas.values()}">
+                        <td>
+                            <span class="ttl" th:text="${item.name}"></span>
+                            <small class="note" th:text="${item.description}"></small>
+                        </td>
+                        <td data-l="Теми" th:text="${counts[item.id]?:0}"></td>
+                        <td>
+                            <span class="pill"
+                                  th:classappend="${item.active?'on':'off'}"
+                                  th:text="${item.active?'Активна':'Неактивна'}"></span>
+                        </td>
+                        <td>
+                            <div class="acts">
+                                <a class="btn text small"
+                                   th:href="|/admin/areas/${item.id}/edit|"
+                                   th:aria-label="|Уреди: ${item.name}|">
+                                    Уреди
+                                </a>
+                                <form method="post" th:action="@{/admin/areas}">
+                                    <input type="hidden" name="key" th:value="${item.id}">
+                                    <button name="action"
+                                            value="toggleArea"
+                                            class="btn text small"
+                                            th:classappend="${item.active?'danger':''}"
+                                            th:attr="data-confirm=|${item.active?'Деактивирај':'Активирај'} ја областа „${item.name}“?|"
+                                            th:aria-label="|${item.active?'Деактивирај':'Активирај'}: ${item.name}|"
+                                            th:text="${item.active?'Деактивирај':'Активирај'}"></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        <aside>
+            <form class="panel stack" method="post" th:action="@{${path}}">
+                <h2 th:text="${a.id==null?'Нова област':'Уреди област'}"></h2>
+                <input type="hidden" name="key" th:value="${a.id}">
+                <label>
+                    Име
+                    <input type="text"
+                           name="name"
+                           maxlength="3000"
+                           required
+                           th:value="${old!=null and old.containsKey('name')?old['name']:a.name}">
+                </label>
+                <label>
+                    Опис (изборно)
+                    <textarea rows="3"
+                              name="description"
+                              maxlength="3000"
+                              th:text="${old!=null and old.containsKey('description')?old['description']:a.description}"></textarea>
+                </label>
+                <div class="actions">
+                    <button class="btn primary"
+                            name="action"
+                            value="area"
+                            th:text="${a.id==null?'Додај област':'Зачувај промени'}"></button>
+                    <a class="btn text" th:if="${a.id!=null}" href="/admin/areas">Откажи</a>
+                </div>
+            </form>
+        </aside>
+    </div>
 </div>

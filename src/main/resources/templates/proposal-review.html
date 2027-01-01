@@ -1,67 +1,184 @@
-<div th:fragment="body" th:with="student=${c.role('STUDENT')}" th:class="${student?'public studio':''}"><div class="wrap">
-    <a class="crumb" th:classappend="${student?'crumb-top':''}" th:href="|${c.base()}/requests|"><svg th:replace="~{parts::icon('chevron','')}"></svg>[[${student?'Мои барања':'Студентски предлози'}]]</a>
-    <section class="topic-intro hd"><div>
-        <h1 th:text="${r.title}"></h1>
-        <p>[[${labels[r.kind]}]], [[${c.areas[r.areaId].name}]]</p></div>
-        <span th:replace="~{parts::badge(${r.displayStatus()})}"></span></section>
+<div th:fragment="body" th:with="student=${c.role('STUDENT')}" th:class="${student?'public studio':''}">
+    <div class="wrap">
+        <a class="crumb" th:classappend="${student?'crumb-top':''}" th:href="|${c.base()}/requests|">
+            <svg th:replace="~{parts::icon('chevron','')}"></svg>
+            [[${student?'Мои барања':'Студентски предлози'}]]
+        </a>
+        <section class="topic-intro hd">
+            <div>
+                <h1 th:text="${r.title}"></h1>
+                <p>[[${labels[r.kind]}]], [[${c.areas[r.areaId].name}]]</p>
+            </div>
+            <span th:replace="~{parts::badge(${r.displayStatus()})}"></span>
+        </section>
 
-    <th:block th:if="${student}"><section th:replace="~{parts::next(${r},true)}"></section></th:block>
-    <div th:class="${student?'req':'review'}">
-        <div>
-            <form th:if="${student and r.kind=='TOPIC_APPLICATION' and r.status=='REVISION_REQUESTED'}" class="panel stack" method="post" th:action="@{${path}}">
-                <h2>Нова верзија</h2><th:block th:insert="~{parts::keys(${r})}"></th:block>
-                <label>Мотивација<textarea name="motivation" rows="5" maxlength="3000" required th:text="${old!=null?old.get('motivation'):r.motivation}"></textarea></label>
-                <label>Предзнаења<textarea name="experience" rows="4" maxlength="3000" required th:text="${old!=null?old.get('experience'):r.experience}"></textarea></label>
-                <label>Коментар (изборно)<textarea name="note" rows="3" maxlength="3000" th:text="${old!=null?old.get('note'):r.note}"></textarea></label>
-                <div class="actions"><button name="action" value="resubmit" class="btn primary" data-confirm="Новата верзија ќе ја добие менторот. Поднеси?">Повторно поднеси</button></div>
-            </form>
-            <section class="panel" id="submitted-content">
-                <div class="sec-head"><h2>Последна поднесена верзија</h2><a class="btn outline small" th:if="${r.structured()}" th:href="|${path}/pdf|">Преземи PDF</a></div>
-                <div class="doc"><div th:each="part:${sections}"><h3 th:text="${part.heading()}"></h3><p th:text="${part.body()}"></p></div></div>
-            </section>
-            <section class="panel proposal-history-section" th:if="${!events.empty}">
-                <h2>Историја на предлогот</h2>
-                <ol th:replace="~{parts::log(${events},true)}"></ol>
-            </section>
-        </div>
-        <aside class="stack">
-            <th:block th:unless="${student}">
-                <section class="panel agreement-panel" th:if="${r.status=='ACCEPTED'}">
-                    <h2 th:text="${r.agreement=='ACTIVE'?'Предлогот е прифатен':(r.agreement=='CANCELLED'?'Првичната согласност е откажана':'Завршена прелиминарна согласност')}"></h2>
-                    <p th:text="${r.agreement=='ACTIVE'?'Постигната е првична согласност за предложената тема. Завршува кога ќе потврдат и двете страни.':(r.agreement=='CANCELLED'?'Причината е запишана во историјата.':'И двете страни потврдија подготвеност.')}"></p>
-                    <th:block th:if="${r.reserves()}"><ul class="conf" th:insert="~{parts::confirmations(${r},'Студент','Ментор')}"></ul></th:block>
-                    <form method="post" class="actions" th:if="${r.agreement=='ACTIVE' and r.mentorConfirmedAt==null}" th:action="@{${path}}"><th:block th:insert="~{parts::keys(${r})}"></th:block>
-                        <button class="btn primary wide" name="action" value="confirmReady">Потврди подготвеност</button></form>
-                    <th:block th:if="${r.reserves()}"><th:block th:insert="~{parts::official}"></th:block></th:block>
-                </section>
-                <form method="post" class="panel stack" th:if="${r.waiting()}" th:action="@{${path}}"><th:block th:insert="~{parts::keys(${r})}"></th:block>
-                    <th:block th:if="${r.status=='SUBMITTED'}"><h2>Предлогот чека разгледување</h2>
-                        <p>Студентот ќе види дека предлогот е отворен. Одлуката ја носиш потоа.</p>
-                        <button class="btn primary wide" name="action" value="review">Започни разгледување</button></th:block>
-                    <th:block th:if="${r.status=='UNDER_REVIEW'}"><h2>Твоја академска одлука</h2>
-                        <label>Коментар или потребни корекции<small>За корекции и одбивање е потребно образложение.</small>
-                            <textarea name="feedback" rows="6" maxlength="3000" th:text="${old!=null?old['feedback']:''}"></textarea></label>
-                        <button class="btn primary wide" name="action" value="accept" data-confirm="Со прифаќање изразуваш првична согласност за предложената тема и потенцијалното менторство. Другите активни барања за темата и на студентот ќе се затворат. Ова не претставува официјално пријавување дипломска работа.">Прифати предлог</button>
-                        <button class="btn outline wide" name="action" value="correct">Побарај корекции</button>
-                        <button class="btn text danger" name="action" value="reject" data-confirm="Одлуката е крајна за овој предлог. Студентот ќе го види образложението.">Одбиј предлог</button></th:block>
+        <th:block th:if="${student}"><section th:replace="~{parts::next(${r},true)}"></section></th:block>
+        <div th:class="${student?'req':'review'}">
+            <div>
+                <form th:if="${student and r.kind=='TOPIC_APPLICATION' and r.status=='REVISION_REQUESTED'}"
+                      class="panel stack"
+                      method="post"
+                      th:action="@{${path}}">
+                    <h2>Нова верзија</h2>
+                    <th:block th:insert="~{parts::keys(${r})}"></th:block>
+                    <label>
+                        Мотивација
+                        <textarea name="motivation"
+                                  rows="5"
+                                  maxlength="3000"
+                                  required
+                                  th:text="${old!=null?old.get('motivation'):r.motivation}"></textarea>
+                    </label>
+                    <label>
+                        Предзнаења
+                        <textarea name="experience"
+                                  rows="4"
+                                  maxlength="3000"
+                                  required
+                                  th:text="${old!=null?old.get('experience'):r.experience}"></textarea>
+                    </label>
+                    <label>
+                        Коментар (изборно)
+                        <textarea name="note" rows="3" maxlength="3000" th:text="${old!=null?old.get('note'):r.note}"></textarea>
+                    </label>
+                    <div class="actions">
+                        <button name="action"
+                                value="resubmit"
+                                class="btn primary"
+                                data-confirm="Новата верзија ќе ја добие менторот. Поднеси?">
+                            Повторно поднеси
+                        </button>
+                    </div>
                 </form>
-                <section class="panel" th:if="${r.status=='REVISION_REQUESTED'}"><h2>На потег е студентот</h2><p>Побарани се корекции. Кога ќе стигне нова верзија, предлогот повторно чека разгледување.</p></section>
-                <section class="panel" th:if="${r.status=='REJECTED' or r.status=='WITHDRAWN' or r.status=='CLOSED'}"><h2>Предлогот е завршен</h2><p>Не е потребно понатамошно дејство.</p></section>
-                <section class="panel" th:if="${!#strings.isEmpty(r.feedback)}"><h2>Повратна информација</h2><p class="multiline" th:text="${r.feedback}"></p></section>
-            </th:block>
-            <section class="panel"><h2>Податоци</h2>
-                <dl class="kv">
-                    <div th:unless="${student}"><dt>Студент</dt><dd>[[${c.users[r.studentId].name()}]], [[${c.students[r.studentId].studentIndex}]]<br><span class="note" th:text="${c.students[r.studentId].program}"></span></dd></div>
-                    <div><dt>Ментор</dt><dd><a th:href="|/mentors/${c.canonical(r.mentorId)}|" th:text="${c.users[c.canonical(r.mentorId)].name()}"></a></dd></div>
-                    <div><dt>Последно поднесување</dt><dd th:text="${#temporals.format(r.submittedAt,'dd.MM.yyyy HH:mm')}"></dd></div>
-                    <div th:if="${r.decided!=null}"><dt>Одлука</dt><dd th:text="${#temporals.format(r.decided,'dd.MM.yyyy HH:mm')}"></dd></div>
-                </dl></section>
-            <th:block th:if="${student}"><ol th:replace="~{parts::path(${r.pathStep()},${!r.inProgress() and !r.reserves()},'side')}"></ol></th:block>
-            <form th:if="${r.agreement=='ACTIVE'}" class="panel stack" method="post" th:action="@{${path}}"><th:block th:insert="~{parts::keys(${r})}"></th:block>
-                <h2>Откажување</h2>
-                <label>Причина за откажување<textarea name="feedback" rows="3" maxlength="3000" required></textarea></label>
-                <button class="btn outline danger" name="action" value="cancel" data-confirm="Согласноста ќе биде откажана. Затворените барања не се отвораат повторно.">Откажи првична согласност</button>
-            </form>
-        </aside>
+                <section class="panel" id="submitted-content">
+                    <div class="sec-head">
+                        <h2>Последна поднесена верзија</h2>
+                        <a class="btn outline small" th:if="${r.structured()}" th:href="|${path}/pdf|">Преземи PDF</a>
+                    </div>
+                    <div class="doc">
+                        <div th:each="part:${sections}">
+                            <h3 th:text="${part.heading()}"></h3>
+                            <p th:text="${part.body()}"></p>
+                        </div>
+                    </div>
+                </section>
+                <section class="panel proposal-history-section" th:if="${!events.empty}">
+                    <h2>Историја на предлогот</h2>
+                    <ol th:replace="~{parts::log(${events},true)}"></ol>
+                </section>
+            </div>
+            <aside class="stack">
+                <th:block th:unless="${student}">
+                    <section class="panel agreement-panel" th:if="${r.status=='ACCEPTED'}">
+                        <h2 th:text="${r.agreement=='ACTIVE'?'Предлогот е прифатен':(r.agreement=='CANCELLED'?'Првичната согласност е откажана':'Завршена прелиминарна согласност')}"></h2>
+                        <p th:text="${r.agreement=='ACTIVE'?'Постигната е првична согласност за предложената тема. Завршува кога ќе потврдат и двете страни.':(r.agreement=='CANCELLED'?'Причината е запишана во историјата.':'И двете страни потврдија подготвеност.')}"></p>
+                        <th:block th:if="${r.reserves()}">
+                            <ul class="conf" th:insert="~{parts::confirmations(${r},'Студент','Ментор')}"></ul>
+                        </th:block>
+                        <form method="post"
+                              class="actions"
+                              th:if="${r.agreement=='ACTIVE' and r.mentorConfirmedAt==null}"
+                              th:action="@{${path}}">
+                            <th:block th:insert="~{parts::keys(${r})}"></th:block>
+                            <button class="btn primary wide" name="action" value="confirmReady">
+                                Потврди подготвеност
+                            </button>
+                        </form>
+                        <th:block th:if="${r.reserves()}">
+                            <th:block th:insert="~{parts::official}"></th:block>
+                        </th:block>
+                    </section>
+                    <form method="post" class="panel stack" th:if="${r.waiting()}" th:action="@{${path}}">
+                        <th:block th:insert="~{parts::keys(${r})}"></th:block>
+                        <th:block th:if="${r.status=='SUBMITTED'}">
+                            <h2>Предлогот чека разгледување</h2>
+                            <p>Студентот ќе види дека предлогот е отворен. Одлуката ја носиш потоа.</p>
+                            <button class="btn primary wide" name="action" value="review">Започни разгледување</button>
+                        </th:block>
+                        <th:block th:if="${r.status=='UNDER_REVIEW'}">
+                            <h2>Твоја академска одлука</h2>
+                            <label>
+                                Коментар или потребни корекции
+                                <small>За корекции и одбивање е потребно образложение.</small>
+                                <textarea name="feedback"
+                                          rows="6"
+                                          maxlength="3000"
+                                          th:text="${old!=null?old['feedback']:''}"></textarea>
+                            </label>
+                            <button class="btn primary wide"
+                                    name="action"
+                                    value="accept"
+                                    data-confirm="Со прифаќање изразуваш првична согласност за предложената тема и потенцијалното менторство. Другите активни барања за темата и на студентот ќе се затворат. Ова не претставува официјално пријавување дипломска работа.">
+                                Прифати предлог
+                            </button>
+                            <button class="btn outline wide" name="action" value="correct">Побарај корекции</button>
+                            <button class="btn text danger"
+                                    name="action"
+                                    value="reject"
+                                    data-confirm="Одлуката е крајна за овој предлог. Студентот ќе го види образложението.">
+                                Одбиј предлог
+                            </button>
+                        </th:block>
+                    </form>
+                    <section class="panel" th:if="${r.status=='REVISION_REQUESTED'}">
+                        <h2>На потег е студентот</h2>
+                        <p>Побарани се корекции. Кога ќе стигне нова верзија, предлогот повторно чека разгледување.</p>
+                    </section>
+                    <section class="panel"
+                             th:if="${r.status=='REJECTED' or r.status=='WITHDRAWN' or r.status=='CLOSED'}">
+                        <h2>Предлогот е завршен</h2>
+                        <p>Не е потребно понатамошно дејство.</p>
+                    </section>
+                    <section class="panel" th:if="${!#strings.isEmpty(r.feedback)}">
+                        <h2>Повратна информација</h2>
+                        <p class="multiline" th:text="${r.feedback}"></p>
+                    </section>
+                </th:block>
+                <section class="panel">
+                    <h2>Податоци</h2>
+                    <dl class="kv">
+                        <div th:unless="${student}">
+                            <dt>Студент</dt>
+                            <dd>
+                                [[${c.users[r.studentId].name()}]], [[${c.students[r.studentId].studentIndex}]]<br><span
+                                        class="note" th:text="${c.students[r.studentId].program}"></span>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Ментор</dt>
+                            <dd>
+                                <a th:href="|/mentors/${c.canonical(r.mentorId)}|"
+                                   th:text="${c.users[c.canonical(r.mentorId)].name()}"></a>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Последно поднесување</dt>
+                            <dd th:text="${#temporals.format(r.submittedAt,'dd.MM.yyyy HH:mm')}"></dd>
+                        </div>
+                        <div th:if="${r.decided!=null}">
+                            <dt>Одлука</dt>
+                            <dd th:text="${#temporals.format(r.decided,'dd.MM.yyyy HH:mm')}"></dd>
+                        </div>
+                    </dl>
+                </section>
+                <th:block th:if="${student}">
+                    <ol th:replace="~{parts::path(${r.pathStep()},${!r.inProgress() and !r.reserves()},'side')}"></ol>
+                </th:block>
+                <form th:if="${r.agreement=='ACTIVE'}" class="panel stack" method="post" th:action="@{${path}}">
+                    <th:block th:insert="~{parts::keys(${r})}"></th:block>
+                    <h2>Откажување</h2>
+                    <label>
+                        Причина за откажување
+                        <textarea name="feedback" rows="3" maxlength="3000" required></textarea>
+                    </label>
+                    <button class="btn outline danger"
+                            name="action"
+                            value="cancel"
+                            data-confirm="Согласноста ќе биде откажана. Затворените барања не се отвораат повторно.">
+                        Откажи првична согласност
+                    </button>
+                </form>
+            </aside>
+        </div>
     </div>
-</div></div>
+</div>

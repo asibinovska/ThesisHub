@@ -1,21 +1,33 @@
 <div th:fragment="tools(mode)" class="tools">
-    <label class="js-only">Пребарај технологии<input type="search" placeholder="Java, Figma…" data-search autocomplete="off"></label>
-    <div th:each="g:${tools}" class="toolgroup"><small th:text="${g.key}"></small>
+    <label class="js-only">
+        Пребарај технологии
+        <input type="search" placeholder="Java, Figma…" data-search autocomplete="off">
+    </label>
+    <div th:each="g:${tools}" class="toolgroup">
+        <small th:text="${g.key}"></small>
         <div class="choices">
-            <label class="choice" th:each="v:${g.value}"><input type="checkbox" name="tech" th:value="${v}"
-                   th:checked="${picked.contains(v)}"><span th:text="${v}"></span></label>
+            <label class="choice" th:each="v:${g.value}">
+                <input type="checkbox" name="tech" th:value="${v}" th:checked="${picked.contains(v)}">
+                <span th:text="${v}"></span>
+            </label>
         </div>
     </div>
-    <div class="line"><label th:if="${mode!='edit'}" class="choice"><input type="checkbox" name="none"
-            th:checked="${picked.contains('Неодлучено') or (mode=='match' and a.containsKey('tech') and picked.empty)}"><span
-            th:text="${mode=='match'?'Сè уште немам доволно практично искуство':'Сè уште не сум одлучил/а'}"></span></label>
-        <b class="count" aria-live="polite" data-count></b></div>
+    <div class="line">
+        <label th:if="${mode!='edit'}" class="choice">
+            <input type="checkbox"
+                   name="none"
+                   th:checked="${picked.contains('Неодлучено') or (mode=='match' and a.containsKey('tech') and picked.empty)}">
+            <span th:text="${mode=='match'?'Сè уште немам доволно практично искуство':'Сè уште не сум одлучил/а'}"></span>
+        </label>
+        <b class="count" aria-live="polite" data-count></b>
+    </div>
 </div>
 
 <div th:fragment="score(s)" class="rating">
     <div class="line"><strong>[[${s.percent()}]]% совпаѓање</strong><span th:text="${s.grade()}"></span></div>
     <progress max="100" th:value="${s.percent()}" aria-label="Совпаѓање во проценти"></progress>
-    <small>Оценети се [[${s.total}]] од 100 поени.<span th:if="${s.total lt 100}"> Резултатот се темели на ограничени критериуми.</span></small>
+    <small>Оценети се [[${s.total}]] од 100 поени.<span th:if="${s.total lt 100}"> Резултатот се темели на ограничени
+    критериуми.</span></small>
     <details>
         <summary>Зошто оваа тема?</summary>
         <div class="part" th:each="b:${s.parts}">
@@ -28,12 +40,17 @@
 
 <section th:fragment="suggestions" th:if="${!suggestions.empty}" class="sec mentor-suggestions">
     <h2>Ментори со слични интереси</h2>
-    <p class="note" th:if="${t!=null and t.idea()}">Поврзаноста е според академската област и јавните интереси. Не значи дека професорот ја нуди темата.</p>
+    <p class="note" th:if="${t!=null and t.idea()}">
+        Поврзаноста е според академската област и јавните интереси. Не значи дека професорот ја нуди темата.
+    </p>
     <div class="suggestion-grid">
         <article class="person" th:each="rec : ${suggestions}" th:with="m=${rec.mentor}">
-            <div class="p-id"><span class="avatar" aria-hidden="true" th:text="${c.initials(m.id)}"></span>
-                <div><h3><a th:href="|/mentors/${m.id}|" th:text="${c.users[m.id].name()}"></a></h3>
-                    <small th:text="${m.degree}"></small></div>
+            <div class="p-id">
+                <span class="avatar" aria-hidden="true" th:text="${c.initials(m.id)}"></span>
+                <div>
+                    <h3><a th:href="|/mentors/${m.id}|" th:text="${c.users[m.id].name()}"></a></h3>
+                    <small th:text="${m.degree}"></small>
+                </div>
             </div>
             <p class="int" th:text="${rec.reason}"></p>
             <details th:if="${m.academic!=null}">
@@ -42,8 +59,11 @@
             </details>
             <small class="state" th:text="${c.intake(m.id)}"></small>
             <div class="end">
-                <a class="btn outline small" th:if="${d==null and t!=null and (c.me==null or c.role('STUDENT'))}"
-                   th:href="@{|/topics/${t.id}/select-mentor|(mentor=${m.id})}">Избери ментор</a>
+                <a class="btn outline small"
+                   th:if="${d==null and t!=null and (c.me==null or c.role('STUDENT'))}"
+                   th:href="@{|/topics/${t.id}/select-mentor|(mentor=${m.id})}">
+                    Избери ментор
+                </a>
                 <a th:if="${m.source!=null}" th:href="${m.source}">Профил на ФИНКИ</a>
             </div>
         </article>

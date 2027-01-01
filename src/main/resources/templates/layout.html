@@ -1,138 +1,210 @@
 <!doctype html>
 <html lang="mk" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#102a4c">
-    <title th:text="${titles.containsKey(page) ? titles.get(page) + ' · ThesisHub' : 'ThesisHub · Дипломски теми и ментори'}">ThesisHub</title>
-    <link rel="icon" href="/favicon.svg">
-    <link rel="preload" href="/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css">
-    <script defer src="/app.js"></script>
-</head>
-<!--/* Менторот и администраторот имаат странично мени само во својот работен простор. */-->
-<body th:with="workspace=${(c.role('MENTOR') or c.role('ADMIN')) and #strings.startsWith(path,c.base()+'/')}">
-<a class="skip-link" href="#content">Премини на содржината</a>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#102a4c">
+        <title th:text="${titles.containsKey(page) ? titles.get(page) + ' · ThesisHub' : 'ThesisHub · Дипломски теми и ментори'}">ThesisHub</title>
+        <link rel="icon" href="/favicon.svg">
+        <link rel="preload" href="/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="/style.css">
+        <script defer src="/app.js"></script>
+    </head>
+    <!--/* Менторот и администраторот имаат странично мени само во својот работен простор. */-->
+    <body th:with="workspace=${(c.role('MENTOR') or c.role('ADMIN')) and #strings.startsWith(path,c.base()+'/')}">
+        <a class="skip-link" href="#content">Премини на содржината</a>
 
-<header class="top" th:unless="${workspace}">
-    <div class="wrap">
-        <a class="brand" href="/" translate="no"><svg th:replace="~{parts::icon('cap','')}"></svg>ThesisHub</a>
-        <button type="button" class="btn outline mobile" aria-controls="nav" aria-expanded="false"><svg th:replace="~{parts::icon('menu','')}"></svg>Мени</button>
-        <nav class="nav" id="nav" aria-label="Главна навигација">
-            <a href="/">Почетна</a>
-            <a href="/topics">Дипломски теми</a>
-            <a href="/mentors">Ментори</a>
-            <a href="/thesis-match">Thesis Match</a>
-            <a href="/thesis-builder" th:if="${c.me==null or c.role('STUDENT')}">Thesis Builder</a>
-            <a href="/about">За платформата</a>
-            <div class="acct" th:if="${c.me==null}">
-                <a class="btn text" href="/login">Најава</a>
-                <a class="btn primary" href="/register">Регистрација</a>
+        <header class="top" th:unless="${workspace}">
+            <div class="wrap">
+                <a class="brand" href="/" translate="no"><svg th:replace="~{parts::icon('cap','')}"></svg>ThesisHub</a>
+                <button type="button" class="btn outline mobile" aria-controls="nav" aria-expanded="false">
+                    <svg th:replace="~{parts::icon('menu','')}"></svg>
+                    Мени
+                </button>
+                <nav class="nav" id="nav" aria-label="Главна навигација">
+                    <a href="/">Почетна</a>
+                    <a href="/topics">Дипломски теми</a>
+                    <a href="/mentors">Ментори</a>
+                    <a href="/thesis-match">Thesis Match</a>
+                    <a href="/thesis-builder" th:if="${c.me==null or c.role('STUDENT')}">Thesis Builder</a>
+                    <a href="/about">За платформата</a>
+                    <div class="acct" th:if="${c.me==null}">
+                        <a class="btn text" href="/login">Најава</a>
+                        <a class="btn primary" href="/register">Регистрација</a>
+                    </div>
+                    <div class="acct" th:if="${c.me!=null}">
+                        <details class="who">
+                            <summary>
+                                <span class="avatar s" aria-hidden="true" th:text="${c.initials(c.id())}"></span>
+                                <span th:text="${c.me.name()}"></span>
+                            </summary>
+                            <div class="dropdown">
+                                <a href="/dashboard">
+                                    <svg th:replace="~{parts::icon('home','')}"></svg>
+                                    Контролна табла
+                                </a>
+                                <th:block th:if="${c.role('STUDENT')}">
+                                    <a href="/student/requests">
+                                        <svg th:replace="~{parts::icon('doc','')}"></svg>
+                                        Мои барања
+                                    </a>
+                                    <a href="/student/drafts">
+                                        <svg th:replace="~{parts::icon('edit','')}"></svg>
+                                        Нацрти
+                                    </a>
+                                    <a href="/thesis-match/results">
+                                        <svg th:replace="~{parts::icon('compass','')}"></svg>
+                                        Мои препораки
+                                    </a>
+                                </th:block>
+                                <a th:href="${c.base()+'/profile'}">
+                                    <svg th:replace="~{parts::icon('people','')}"></svg>
+                                    Мој профил
+                                </a>
+                                <form method="post" th:action="@{/logout}">
+                                    <button><svg th:replace="~{parts::icon('out','')}"></svg>Одјава</button>
+                                </form>
+                            </div>
+                        </details>
+                    </div>
+                </nav>
             </div>
-            <div class="acct" th:if="${c.me!=null}">
-                <details class="who">
-                    <summary><span class="avatar s" aria-hidden="true" th:text="${c.initials(c.id())}"></span><span th:text="${c.me.name()}"></span></summary>
-                    <div class="dropdown">
-                        <a href="/dashboard"><svg th:replace="~{parts::icon('home','')}"></svg>Контролна табла</a>
-                        <th:block th:if="${c.role('STUDENT')}">
-                            <a href="/student/requests"><svg th:replace="~{parts::icon('doc','')}"></svg>Мои барања</a>
-                            <a href="/student/drafts"><svg th:replace="~{parts::icon('edit','')}"></svg>Нацрти</a>
-                            <a href="/thesis-match/results"><svg th:replace="~{parts::icon('compass','')}"></svg>Мои препораки</a>
+        </header>
+
+        <th:block th:unless="${workspace}">
+            <main id="content" tabindex="-1">
+                <div th:replace="~{::messages}"></div>
+                <th:block th:replace="~{${page} :: body}"/>
+            </main>
+            <footer class="foot">
+                <div class="wrap">
+                    <div>
+                        <a class="brand" href="/" translate="no">
+                            <svg th:replace="~{parts::icon('cap','')}"></svg>
+                            ThesisHub
+                        </a>
+                        <p>
+                            ThesisHub е независен студентски проект инспириран од академската средина на ФИНКИ и не
+                            претставува официјален информациски систем на факултетот.
+                        </p>
+                        <p>Ангела Сибиновска, 233033</p>
+                    </div>
+                    <ul>
+                        <li><a href="/topics">Дипломски теми</a></li>
+                        <li><a href="/mentors">Ментори</a></li>
+                        <li><a href="/about">За платформата</a></li>
+                    </ul>
+                    <ul>
+                        <li><a href="https://finki.ukim.mk/">Веб-страница на ФИНКИ</a></li>
+                        <li>
+                            <a href="https://finki.ukim.mk/procedura-za-diplomska-rabota/">Постапка за дипломска работа</a>
+                        </li>
+                        <li>Јавни академски профили и илустративни идеи</li>
+                    </ul>
+                </div>
+            </footer>
+        </th:block>
+
+        <th:block th:if="${workspace}">
+            <div class="wsbar">
+                <a class="brand" href="/" translate="no"><svg th:replace="~{parts::icon('cap','')}"></svg>ThesisHub</a>
+                <button type="button" class="btn outline mobile" aria-controls="rail" aria-expanded="false">
+                    <svg th:replace="~{parts::icon('menu','')}"></svg>
+                    Мени
+                </button>
+            </div>
+            <div class="ws">
+                <aside class="rail" id="rail">
+                    <a class="brand" href="/" translate="no">
+                        <svg th:replace="~{parts::icon('cap','')}"></svg>
+                        ThesisHub
+                    </a>
+                    <p class="role" th:text="${c.role('MENTOR')?'Менторски простор':'Администрација'}"></p>
+                    <nav aria-label="Работен простор">
+                        <a th:href="${c.base()+'/dashboard'}">
+                            <svg th:replace="~{parts::icon('home','')}"></svg>
+                            Преглед
+                        </a>
+                        <th:block th:if="${c.role('MENTOR')}"
+                                  th:with="waiting=${c.inbox().?[status=='SUBMITTED' or status=='UNDER_REVIEW'].size()}">
+                            <a href="/mentor/requests">
+                                <svg th:replace="~{parts::icon('doc','')}"></svg>
+                                Студентски предлози
+                                <b th:if="${waiting>0}">
+                                    <span class="visually-hidden">чекаат одлука: </span>[[${waiting}]]
+                                </b>
+                            </a>
+                            <a href="/mentor/topics"><svg th:replace="~{parts::icon('list','')}"></svg>Мои теми</a>
+                            <a href="/mentor/agreements">
+                                <svg th:replace="~{parts::icon('flag','')}"></svg>
+                                Согласности
+                            </a>
                         </th:block>
-                        <a th:href="${c.base()+'/profile'}"><svg th:replace="~{parts::icon('people','')}"></svg>Мој профил</a>
+                        <th:block th:if="${c.role('ADMIN')}">
+                            <a href="/admin/users"><svg th:replace="~{parts::icon('people','')}"></svg>Корисници</a>
+                            <a href="/admin/catalog">
+                                <svg th:replace="~{parts::icon('book','')}"></svg>
+                                Академски каталог
+                            </a>
+                            <a href="/admin/areas">
+                                <svg th:replace="~{parts::icon('grid','')}"></svg>
+                                Академски области
+                            </a>
+                            <a href="/admin/technologies">
+                                <svg th:replace="~{parts::icon('filter','')}"></svg>
+                                Технологии
+                            </a>
+                        </th:block>
+                    </nav>
+                    <div class="me">
+                        <p>
+                            <span class="avatar s" aria-hidden="true" th:text="${c.initials(c.id())}"></span>
+                            <span th:text="${c.me.name()}"></span>
+                        </p>
+                        <a th:href="${c.base()+'/profile'}">
+                            <svg th:replace="~{parts::icon('edit','')}"></svg>
+                            Мој профил
+                        </a>
+                        <a href="/topics"><svg th:replace="~{parts::icon('compass','')}"></svg>Јавен каталог</a>
                         <form method="post" th:action="@{/logout}">
                             <button><svg th:replace="~{parts::icon('out','')}"></svg>Одјава</button>
                         </form>
                     </div>
-                </details>
+                </aside>
+                <main id="content" tabindex="-1">
+                    <div th:replace="~{::messages}"></div>
+                    <th:block th:replace="~{${page} :: body}"/>
+                    <p class="foot">
+                        ThesisHub е независен студентски проект и не претставува официјален информациски систем на ФИНКИ.
+                    </p>
+                </main>
             </div>
-        </nav>
-    </div>
-</header>
+        </th:block>
 
-<th:block th:unless="${workspace}">
-    <main id="content" tabindex="-1">
-        <div th:replace="~{::messages}"></div>
-        <th:block th:replace="~{${page} :: body}"/>
-    </main>
-    <footer class="foot">
-        <div class="wrap">
-            <div>
-                <a class="brand" href="/" translate="no"><svg th:replace="~{parts::icon('cap','')}"></svg>ThesisHub</a>
-                <p>ThesisHub е независен студентски проект инспириран од академската средина на ФИНКИ и не претставува
-                    официјален информациски систем на факултетот.</p>
-                <p>Ангела Сибиновска, 233033</p>
+        <dialog id="th-confirm"
+                class="th-confirm-dialog"
+                aria-labelledby="th-confirm-title"
+                aria-describedby="th-confirm-message">
+            <form method="dialog">
+                <h2 id="th-confirm-title">Потврди ја операцијата</h2>
+                <p id="th-confirm-message"></p>
+                <div class="th-confirm-actions">
+                    <button value="cancel" class="btn outline" autofocus>Откажи</button>
+                    <button value="confirm" class="btn primary">Потврди</button>
+                </div>
+            </form>
+        </dialog>
+
+        <th:block th:if="${false}">
+            <div th:fragment="messages" class="wrap flash" th:if="${success!=null or problem!=null}">
+                <div th:if="${success}" role="status" class="alert alert-success" th:text="${success}"></div>
+                <div th:if="${problem}"
+                     role="alert"
+                     tabindex="-1"
+                     autofocus
+                     class="alert alert-danger"
+                     th:text="${problem}"></div>
             </div>
-            <ul>
-                <li><a href="/topics">Дипломски теми</a></li>
-                <li><a href="/mentors">Ментори</a></li>
-                <li><a href="/about">За платформата</a></li>
-            </ul>
-            <ul>
-                <li><a href="https://finki.ukim.mk/">Веб-страница на ФИНКИ</a></li>
-                <li><a href="https://finki.ukim.mk/procedura-za-diplomska-rabota/">Постапка за дипломска работа</a></li>
-                <li>Јавни академски профили и илустративни идеи</li>
-            </ul>
-        </div>
-    </footer>
-</th:block>
-
-<th:block th:if="${workspace}">
-    <div class="wsbar">
-        <a class="brand" href="/" translate="no"><svg th:replace="~{parts::icon('cap','')}"></svg>ThesisHub</a>
-        <button type="button" class="btn outline mobile" aria-controls="rail" aria-expanded="false"><svg th:replace="~{parts::icon('menu','')}"></svg>Мени</button>
-    </div>
-    <div class="ws">
-        <aside class="rail" id="rail">
-            <a class="brand" href="/" translate="no"><svg th:replace="~{parts::icon('cap','')}"></svg>ThesisHub</a>
-            <p class="role" th:text="${c.role('MENTOR')?'Менторски простор':'Администрација'}"></p>
-            <nav aria-label="Работен простор">
-                <a th:href="${c.base()+'/dashboard'}"><svg th:replace="~{parts::icon('home','')}"></svg>Преглед</a>
-                <th:block th:if="${c.role('MENTOR')}" th:with="waiting=${c.inbox().?[status=='SUBMITTED' or status=='UNDER_REVIEW'].size()}">
-                    <a href="/mentor/requests"><svg th:replace="~{parts::icon('doc','')}"></svg>Студентски предлози<b th:if="${waiting>0}"><span class="visually-hidden">чекаат одлука: </span>[[${waiting}]]</b></a>
-                    <a href="/mentor/topics"><svg th:replace="~{parts::icon('list','')}"></svg>Мои теми</a>
-                    <a href="/mentor/agreements"><svg th:replace="~{parts::icon('flag','')}"></svg>Согласности</a>
-                </th:block>
-                <th:block th:if="${c.role('ADMIN')}">
-                    <a href="/admin/users"><svg th:replace="~{parts::icon('people','')}"></svg>Корисници</a>
-                    <a href="/admin/catalog"><svg th:replace="~{parts::icon('book','')}"></svg>Академски каталог</a>
-                    <a href="/admin/areas"><svg th:replace="~{parts::icon('grid','')}"></svg>Академски области</a>
-                    <a href="/admin/technologies"><svg th:replace="~{parts::icon('filter','')}"></svg>Технологии</a>
-                </th:block>
-            </nav>
-            <div class="me">
-                <p><span class="avatar s" aria-hidden="true" th:text="${c.initials(c.id())}"></span><span th:text="${c.me.name()}"></span></p>
-                <a th:href="${c.base()+'/profile'}"><svg th:replace="~{parts::icon('edit','')}"></svg>Мој профил</a>
-                <a href="/topics"><svg th:replace="~{parts::icon('compass','')}"></svg>Јавен каталог</a>
-                <form method="post" th:action="@{/logout}">
-                    <button><svg th:replace="~{parts::icon('out','')}"></svg>Одјава</button>
-                </form>
-            </div>
-        </aside>
-        <main id="content" tabindex="-1">
-            <div th:replace="~{::messages}"></div>
-            <th:block th:replace="~{${page} :: body}"/>
-            <p class="foot">ThesisHub е независен студентски проект и не претставува официјален информациски систем на ФИНКИ.</p>
-        </main>
-    </div>
-</th:block>
-
-<dialog id="th-confirm" class="th-confirm-dialog" aria-labelledby="th-confirm-title" aria-describedby="th-confirm-message">
-    <form method="dialog">
-        <h2 id="th-confirm-title">Потврди ја операцијата</h2>
-        <p id="th-confirm-message"></p>
-        <div class="th-confirm-actions">
-            <button value="cancel" class="btn outline" autofocus>Откажи</button>
-            <button value="confirm" class="btn primary">Потврди</button>
-        </div>
-    </form>
-</dialog>
-
-<th:block th:if="${false}">
-    <div th:fragment="messages" class="wrap flash" th:if="${success!=null or problem!=null}">
-        <div th:if="${success}" role="status" class="alert alert-success" th:text="${success}"></div>
-        <div th:if="${problem}" role="alert" tabindex="-1" autofocus class="alert alert-danger" th:text="${problem}"></div>
-    </div>
-</th:block>
-</body>
+        </th:block>
+    </body>
 </html>

@@ -1,8 +1,12 @@
-<svg th:fragment="icon(name,size)" class="ic" th:classappend="${size}" aria-hidden="true"><use th:href="|/icons.svg#${name}|"/></svg>
+<svg th:fragment="icon(name,size)" class="ic" th:classappend="${size}" aria-hidden="true">
+    <use th:href="|/icons.svg#${name}|"/>
+</svg>
 <span th:fragment="badge(code)" class="pill" th:classappend="${code}" th:text="${labels.get(code)}"></span>
 
 <!--/* Достапност на тема со збор и боја, според правилата во Catalog. */-->
-<span th:fragment="avail(t)" class="avail" th:classappend="${t.idea() or t.official() ? 'idea' : (c.accepting(t) ? 'open' : '')}"
+<span th:fragment="avail(t)"
+      class="avail"
+      th:classappend="${t.idea() or t.official() ? 'idea' : (c.accepting(t) ? 'open' : '')}"
       th:text="${t.idea() or t.official() or t.status!='AVAILABLE' ? labels.get(t.status) : (c.accepting(t) ? 'Прима апликации' : 'Не прима апликации')}"></span>
 
 <div th:fragment="pager" class="line pager" role="navigation" aria-label="Страници" th:if="${pages>1}">
@@ -21,17 +25,24 @@
 </div>
 
 <!--/* Укоричена дипломска. Насловот се менува само на почетната. */-->
-<div th:fragment="book(title,name,size)" class="stage" th:classappend="${size}" role="img"
+<div th:fragment="book(title,name,size)"
+     class="stage"
+     th:classappend="${size}"
+     role="img"
      th:aria-label="|Укоричена дипломска работа: ${title}|">
     <div class="book" aria-hidden="true">
         <div class="b-back"></div>
         <div class="b-pages"></div>
         <div class="b-spine"><span th:text="${title}"></span></div>
-        <div class="b-front"><svg th:replace="~{parts::icon('cap','')}"></svg><span class="b-kind">Дипломска работа</span>
-            <strong class="b-title" lang="mk"
+        <div class="b-front">
+            <svg th:replace="~{parts::icon('cap','')}"></svg>
+            <span class="b-kind">Дипломска работа</span>
+            <strong class="b-title"
+                    lang="mk"
                     th:classappend="${#strings.length(title)>90?'xl':(#strings.length(title)>52?'l':(#strings.length(title)>30?'m':''))}"
                     th:text="${title}"></strong>
-            <span class="b-name" th:text="${name}"></span></div>
+            <span class="b-name" th:text="${name}"></span>
+        </div>
     </div>
 </div>
 
@@ -41,33 +52,75 @@
     <p class="note" th:text="${c.areas[t.areaId].name}"></p>
     <p class="sum clamp" th:text="${t.summary}"></p>
     <dl>
-        <div th:if="${t.difficulty!=null}"><dt>Ниво</dt><dd th:text="${labels.get(t.difficulty)}"></dd></div>
-        <div th:if="${t.estimatedMonths!=null}"><dt>Траење</dt><dd>[[${t.estimatedMonths}]] мес.</dd></div>
-        <div><dt>Тип</dt><dd th:text="${labels[t.kind]}"></dd></div>
-        <div class="full" th:if="${!t.tags().empty}"><dt>Технологии</dt><dd th:text="${#strings.listJoin(t.tags(),', ')}"></dd></div>
-        <div class="full" th:if="${t.mentorId!=null}"><dt>Ментор</dt>
-            <dd><a th:href="|/mentors/${c.canonical(t.mentorId)}|" th:text="${c.users[c.canonical(t.mentorId)].name()}"></a><small th:if="${c.mentors[t.mentorId].sample}">, тест-сметка</small></dd></div>
+        <div th:if="${t.difficulty!=null}">
+            <dt>Ниво</dt>
+            <dd th:text="${labels.get(t.difficulty)}"></dd>
+        </div>
+        <div th:if="${t.estimatedMonths!=null}">
+            <dt>Траење</dt>
+            <dd>[[${t.estimatedMonths}]] мес.</dd>
+        </div>
+        <div>
+            <dt>Тип</dt>
+            <dd th:text="${labels[t.kind]}"></dd>
+        </div>
+        <div class="full" th:if="${!t.tags().empty}">
+            <dt>Технологии</dt>
+            <dd th:text="${#strings.listJoin(t.tags(),', ')}"></dd>
+        </div>
+        <div class="full" th:if="${t.mentorId!=null}">
+            <dt>Ментор</dt>
+            <dd>
+                <a th:href="|/mentors/${c.canonical(t.mentorId)}|"
+                        th:text="${c.users[c.canonical(t.mentorId)].name()}"></a><small
+                        th:if="${c.mentors[t.mentorId].sample}">, тест-сметка</small>
+            </dd>
+        </div>
     </dl>
     <div class="end">
-        <a class="btn soft small" th:href="|/topics/${t.id}|" th:aria-label="|Погледни тема: ${t.title}|">Погледни тема</a>
+        <a class="btn soft small" th:href="|/topics/${t.id}|" th:aria-label="|Погледни тема: ${t.title}|">
+            Погледни тема
+        </a>
         <a class="btn text small" th:if="${c.canApply(t)}" th:href="|/student/topics/${t.id}/apply|">Аплицирај</a>
-        <label class="check js-only"><input type="checkbox" class="pick" th:value="${t.id}"><span>Спореди<span class="visually-hidden">: [[${t.title}]]</span></span></label>
+        <label class="check js-only">
+            <input type="checkbox" class="pick" th:value="${t.id}">
+            <span>Спореди<span class="visually-hidden">: [[${t.title}]]</span></span>
+        </label>
     </div>
 </article>
 
 <article th:fragment="mentor(m)" class="person">
-    <div class="p-id"><span class="avatar" aria-hidden="true" th:text="${c.initials(m.id)}"></span>
-        <div><h3><a th:href="|/mentors/${m.id}|" th:text="${c.users[m.id].name()}"></a></h3>
-            <small th:text="${#strings.replace(m.degree,'д-р','д-⁠р')}"></small></div>
+    <div class="p-id">
+        <span class="avatar" aria-hidden="true" th:text="${c.initials(m.id)}"></span>
+        <div>
+            <h3><a th:href="|/mentors/${m.id}|" th:text="${c.users[m.id].name()}"></a></h3>
+            <small th:text="${#strings.replace(m.degree,'д-р','д-⁠р')}"></small>
+        </div>
     </div>
     <p class="int clamp" th:if="${m.academic!=null}" th:text="${m.academic.interests}"></p>
-    <dl><dt>Академски области</dt>
-        <dd><span th:each="a,i:${m.areas}" th:if="${i.index<3}">[[${a.name}]][[${i.last or i.index==2?'':', '}]]</span><span th:if="${m.areas.size()>3}"> и уште [[${m.areas.size()-3}]]</span></dd></dl>
+    <dl>
+        <dt>Академски области</dt>
+        <dd>
+            <span th:each="a,i:${m.areas}"
+                    th:if="${i.index<3}">[[${a.name}]][[${i.last or i.index==2?'':', '}]]</span><span
+                    th:if="${m.areas.size()>3}"> и уште [[${m.areas.size()-3}]]</span>
+        </dd>
+    </dl>
     <small class="state" th:if="${m.source!=null}" th:text="${c.intake(m.id)}"></small>
-    <span class="avail" th:unless="${m.source!=null}" th:classappend="${c.open(m.id)?'open':''}"
+    <span class="avail"
+          th:unless="${m.source!=null}"
+          th:classappend="${c.open(m.id)?'open':''}"
           th:text="${c.open(m.id)?'Прифаќа барања':'Не прифаќа нови барања'}"></span>
-    <small class="state" th:unless="${m.source!=null}">[[${m.sample?'Измислена тест-сметка':'Овластен ментор'}]], достапни теми: [[${c.count(m.id,null)}]]</small>
-    <div class="end"><a class="btn outline small" th:href="|/mentors/${m.id}|" th:aria-label="|Погледни профил: ${c.users[m.id].name()}|">Погледни профил</a></div>
+    <small class="state" th:unless="${m.source!=null}">
+        [[${m.sample?'Измислена тест-сметка':'Овластен ментор'}]], достапни теми: [[${c.count(m.id,null)}]]
+    </small>
+    <div class="end">
+        <a class="btn outline small"
+           th:href="|/mentors/${m.id}|"
+           th:aria-label="|Погледни профил: ${c.users[m.id].name()}|">
+            Погледни профил
+        </a>
+    </div>
 </article>
 
 <datalist th:fragment="programs" id="programs">
@@ -81,26 +134,44 @@
 </datalist>
 
 <!--/* Каде е предлогот: четири чекори во ThesisHub и официјалната пријава надвор од него. */-->
-<ol th:fragment="path(at,stopped,side)" class="path" th:classappend="${side}" aria-label="Каде си во процесот"
+<ol th:fragment="path(at,stopped,side)"
+    class="path"
+    th:classappend="${side}"
+    aria-label="Каде си во процесот"
     th:with="steps=${ {'Избор','Предлог','Разгледување','Согласност','Официјална пријава'} },notes=${ {'Тема и ментор','Подготовка и поднесување','Одлука на менторот','Потврда од двете страни','На факултетот'} }">
-    <li th:each="s,i:${steps}" th:classappend="${i.count<at?'done':(i.count==at?(stopped?'stop':'now'):'')}"
-        th:attr="aria-current=${i.count==at and !stopped?'step':null}"><span class="dot"><svg th:if="${i.count<at or i.count==at and stopped}"
-        class="ic s" aria-hidden="true"><use th:href="|/icons.svg#${i.count<at?'check':'x'}|"/></svg></span><b th:text="${s}"></b>[[${notes[i.index]}]]<span class="visually-hidden" th:if="${i.count<at}">, завршено</span></li>
+    <li th:each="s,i:${steps}"
+        th:classappend="${i.count<at?'done':(i.count==at?(stopped?'stop':'now'):'')}"
+        th:attr="aria-current=${i.count==at and !stopped?'step':null}">
+        <span class="dot"><svg th:if="${i.count<at or i.count==at and stopped}" class="ic s" aria-hidden="true"><use
+                th:href="|/icons.svg#${i.count<at?'check':'x'}|"/></svg></span>
+        <b th:text="${s}"></b>
+        [[${notes[i.index]}]]<span class="visually-hidden" th:if="${i.count<at}">, завршено</span>
+    </li>
 </ol>
 
 <!--/* Историја, најновото прво: што се случило, кој го направил и кога. */-->
 <ol th:fragment="log(list,full)" class="log proposal-history">
-    <li th:each="event:${list}" th:classappend="${event.tone}"><span class="g"><svg th:replace="~{parts::icon(${event.icon},'s')}"></svg></span>
+    <li th:each="event:${list}" th:classappend="${event.tone}">
+        <span class="g"><svg th:replace="~{parts::icon(${event.icon},'s')}"></svg></span>
         <strong th:text="${event.title}"></strong><time th:text="${event.occurred}"></time>
-        <p class="note">[[${c.users.get(event.actor_id).name()}]], [[${#strings.toLowerCase(labels[c.users.get(event.actor_id).role])}]]</p>
+        <p class="note">
+            [[${c.users.get(event.actor_id).name()}]], [[${#strings.toLowerCase(labels[c.users.get(event.actor_id).role])}]]
+        </p>
         <p class="multiline" th:if="${full and !#strings.isEmpty(event.message)}" th:text="${event.message}"></p>
-        <details th:if="${full and event.snapshot!=null}"><summary>Поднесена верзија</summary><p class="multiline" th:text="${event.snapshot}"></p></details></li>
+        <details th:if="${full and event.snapshot!=null}">
+            <summary>Поднесена верзија</summary>
+            <p class="multiline" th:text="${event.snapshot}"></p>
+        </details>
+    </li>
 </ol>
 
 <!--/* Што се случува со предлогот и што е следниот чекор, од агол на студентот. */-->
-<section th:fragment="next(r,full)" class="nextup" th:classappend="${r.status=='ACCEPTED'?'agreement-panel':''}"
-    th:with="state=${r.displayStatus()},note=${r.agreement=='CANCELLED'?events[0].message:r.feedback}">
-    <div><span th:replace="~{parts::badge(${state})}"></span>
+<section th:fragment="next(r,full)"
+         class="nextup"
+         th:classappend="${r.status=='ACCEPTED'?'agreement-panel':''}"
+         th:with="state=${r.displayStatus()},note=${r.agreement=='CANCELLED'?events[0].message:r.feedback}">
+    <div>
+        <span th:replace="~{parts::badge(${state})}"></span>
         <h2 th:switch="${state}">
             <th:block th:case="SUBMITTED">Предлогот е кај менторот</th:block>
             <th:block th:case="UNDER_REVIEW">Менторот го разгледува предлогот</th:block>
@@ -113,100 +184,265 @@
             <th:block th:case="*">Барањето е затворено</th:block>
         </h2>
         <p th:switch="${state}">
-            <th:block th:case="SUBMITTED">Сè уште не почнало разгледувањето. Додека нема одлука, можеш да го повлечеш барањето.</th:block>
-            <th:block th:case="UNDER_REVIEW">Можна е првична согласност, барање за корекции или одбивање. Одлуката ја носи само менторот.</th:block>
-            <th:block th:case="REVISION_REQUESTED">Измени го предлогот според забелешките. Новата верзија се враќа кај истиот ментор.</th:block>
-            <th:block th:case="REJECTED">Прочитај го образложението. Можеш да подготвиш нов предлог или да избереш друга тема.</th:block>
+            <th:block th:case="SUBMITTED">
+                Сè уште не почнало разгледувањето. Додека нема одлука, можеш да го повлечеш барањето.
+            </th:block>
+            <th:block th:case="UNDER_REVIEW">
+                Можна е првична согласност, барање за корекции или одбивање. Одлуката ја носи само менторот.
+            </th:block>
+            <th:block th:case="REVISION_REQUESTED">
+                Измени го предлогот според забелешките. Новата верзија се враќа кај истиот ментор.
+            </th:block>
+            <th:block th:case="REJECTED">
+                Прочитај го образложението. Можеш да подготвиш нов предлог или да избереш друга тема.
+            </th:block>
             <th:block th:case="WITHDRAWN">Можеш да подготвиш нов предлог кога ќе бидеш подготвен/а.</th:block>
-            <th:block th:case="ACTIVE">Постигната е првична согласност за предложената тема и ментор. Потврди кога си подготвен/а за официјално пријавување.</th:block>
-            <th:block th:case="COMPLETED">И двете страни потврдија подготвеност. Официјалното пријавување продолжува според процедурите на факултетот.</th:block>
-            <th:block th:case="CANCELLED">Темата повторно е слободна. Затворените барања не се отвораат автоматски.</th:block>
+            <th:block th:case="ACTIVE">
+                Постигната е првична согласност за предложената тема и ментор. Потврди кога си подготвен/а за официјално пријавување.
+            </th:block>
+            <th:block th:case="COMPLETED">
+                И двете страни потврдија подготвеност. Официјалното пријавување продолжува според процедурите на факултетот.
+            </th:block>
+            <th:block th:case="CANCELLED">
+                Темата повторно е слободна. Затворените барања не се отвораат автоматски.
+            </th:block>
             <th:block th:case="*">Не е можна понатамошна одлука за ова барање.</th:block>
         </p>
-        <blockquote th:if="${!#strings.isEmpty(note)}"><b th:text="${r.agreement=='CANCELLED'?'Причина':(state=='WITHDRAWN' or state=='CLOSED'?'Белешка':'Повратна информација од менторот')}"></b><span class="multiline" th:text="${note}"></span></blockquote>
-        <th:block th:if="${r.reserves()}"><ul class="conf" th:insert="~{parts::confirmations(${r},'Твоја потврда','Потврда од менторот')}"></ul></th:block>
+        <blockquote th:if="${!#strings.isEmpty(note)}">
+            <b th:text="${r.agreement=='CANCELLED'?'Причина':(state=='WITHDRAWN' or state=='CLOSED'?'Белешка':'Повратна информација од менторот')}"></b>
+            <span class="multiline" th:text="${note}"></span>
+        </blockquote>
+        <th:block th:if="${r.reserves()}">
+            <ul class="conf" th:insert="~{parts::confirmations(${r},'Твоја потврда','Потврда од менторот')}"></ul>
+        </th:block>
         <th:block th:if="${r.reserves()}"><th:block th:insert="~{parts::official}"></th:block></th:block>
         <div class="actions">
             <a class="btn primary" th:if="${!full}" th:href="|/student/requests/${r.id}|">Отвори го предлогот</a>
-            <form method="post" th:if="${full and r.agreement=='ACTIVE' and r.studentConfirmedAt==null}" th:action="@{${path}}">
+            <form method="post"
+                  th:if="${full and r.agreement=='ACTIVE' and r.studentConfirmedAt==null}"
+                  th:action="@{${path}}">
                 <th:block th:insert="~{parts::keys(${r})}"></th:block>
-                <button class="btn primary" name="action" value="confirmReady">Потврди подготвеност за официјално пријавување</button></form>
-            <a class="btn primary" th:if="${full and state=='REVISION_REQUESTED' and linkedDraft!=null}" th:href="|/thesis-builder/${linkedDraft.id}|">Уреди предлог</a>
-            <a class="btn primary" th:if="${full and r.kind=='TOPIC_APPLICATION' and r.topicId!=null and !r.inProgress() and c.canApply(c.topics[r.topicId])}" th:href="|/student/topics/${r.topicId}/apply|">Нова апликација</a>
-            <form th:if="${full and r.kind=='CUSTOM_PROPOSAL' and (state=='REJECTED' or state=='WITHDRAWN' or state=='CLOSED' or state=='CANCELLED')}" method="post" th:action="@{|${path}/copy|}">
-                <button class="btn outline">Користи како основа за нов нацрт</button></form>
+                <button class="btn primary" name="action" value="confirmReady">
+                    Потврди подготвеност за официјално пријавување
+                </button>
+            </form>
+            <a class="btn primary"
+               th:if="${full and state=='REVISION_REQUESTED' and linkedDraft!=null}"
+               th:href="|/thesis-builder/${linkedDraft.id}|">
+                Уреди предлог
+            </a>
+            <a class="btn primary"
+               th:if="${full and r.kind=='TOPIC_APPLICATION' and r.topicId!=null and !r.inProgress() and c.canApply(c.topics[r.topicId])}"
+               th:href="|/student/topics/${r.topicId}/apply|">
+                Нова апликација
+            </a>
+            <form th:if="${full and r.kind=='CUSTOM_PROPOSAL' and (state=='REJECTED' or state=='WITHDRAWN' or state=='CLOSED' or state=='CANCELLED')}"
+                  method="post"
+                  th:action="@{|${path}/copy|}">
+                <button class="btn outline">Користи како основа за нов нацрт</button>
+            </form>
             <form method="post" th:if="${r.inProgress()}" th:action="@{${path}}">
                 <th:block th:insert="~{parts::keys(${r})}"></th:block>
-                <button class="btn text danger" name="action" value="withdraw" data-confirm="Барањето ќе биде повлечено и менторот нема да може да одлучува за него.">Повлечи барање</button></form>
+                <button class="btn text danger"
+                        name="action"
+                        value="withdraw"
+                        data-confirm="Барањето ќе биде повлечено и менторот нема да може да одлучува за него.">
+                    Повлечи барање
+                </button>
+            </form>
         </div>
     </div>
-    <th:block th:if="${!full and r.reserves()}"><div th:insert="~{parts::book(${c.title(r)},${c.me.name()},'md')}"></div></th:block>
+    <th:block th:if="${!full and r.reserves()}">
+        <div th:insert="~{parts::book(${c.title(r)},${c.me.name()},'md')}"></div>
+    </th:block>
 </section>
 
-<th:block th:fragment="keys(r)"><input type="hidden" name="key" th:value="${r.id}"><input type="hidden" name="reviewRevision" th:value="${r.reviewRevision}"></th:block>
+<th:block th:fragment="keys(r)">
+    <input type="hidden" name="key" th:value="${r.id}">
+    <input type="hidden" name="reviewRevision" th:value="${r.reviewRevision}">
+</th:block>
 
 <th:block th:fragment="confirmations(r,student,mentor)">
-    <li th:each="who:${ {student,mentor} }" th:with="when=${who==student?r.studentConfirmedAt:r.mentorConfirmedAt}" th:classappend="${when!=null?'ok':''}">
-        <svg class="ic" aria-hidden="true"><use th:href="|/icons.svg#${when!=null?'check':'clock'}|"/></svg>[[${who}]]: [[${when!=null?#temporals.format(when,'dd.MM.yyyy HH:mm'):'се чека'}]]</li>
+    <li th:each="who:${ {student,mentor} }"
+        th:with="when=${who==student?r.studentConfirmedAt:r.mentorConfirmedAt}"
+        th:classappend="${when!=null?'ok':''}">
+        <svg class="ic" aria-hidden="true"><use th:href="|/icons.svg#${when!=null?'check':'clock'}|"/></svg>[[${who}]]:
+        [[${when!=null?#temporals.format(when,'dd.MM.yyyy HH:mm'):'се чека'}]]
+    </li>
 </th:block>
 
 <div th:fragment="official" class="topic-note officially">
     <h3>Што следува?</h3>
-    <p>Ова не е официјално одобрение од факултетот. Темата се пријавува одделно, според <a href="https://finki.ukim.mk/procedura-za-diplomska-rabota/" target="_blank" rel="noopener">постапката на ФИНКИ</a>.</p>
+    <p>
+        Ова не е официјално одобрение од факултетот. Темата се пријавува одделно, според <a
+                href="https://finki.ukim.mk/procedura-za-diplomska-rabota/" target="_blank" rel="noopener">постапката на
+        ФИНКИ</a>.
+    </p>
 </div>
 
 <!--/* Табели за менторот */-->
-<table th:fragment="queue(list,caption)" class="tbl"><caption class="visually-hidden" th:text="${caption}"></caption>
-    <thead><tr><th scope="col">Предлог</th><th scope="col">Студент</th><th scope="col">Поднесен</th><th scope="col">Состојба</th><th scope="col"><span class="visually-hidden">Дејства</span></th></tr></thead>
-    <tbody><tr th:each="r:${list}"><td><span class="ttl" th:text="${c.title(r)}"></span><small class="note" th:text="${labels[r.kind]}"></small></td>
-        <td data-l="Студент">[[${c.users[r.studentId].name()}]]<small class="note">[[${c.students[r.studentId].studentIndex}]], [[${c.students[r.studentId].program}]]</small></td>
-        <td class="num" data-l="Поднесен" th:text="${#temporals.format(r.created,'dd.MM.yyyy')}"></td>
-        <td><span th:replace="~{parts::badge(${r.displayStatus()})}"></span></td>
-        <td><a class="btn small" th:classappend="${r.waiting()?'soft':'text'}" th:href="|/mentor/requests/${r.id}|" th:aria-label="|Разгледај: ${c.title(r)}, ${c.users[r.studentId].name()}|">Разгледај</a></td></tr></tbody>
+<table th:fragment="queue(list,caption)" class="tbl">
+    <caption class="visually-hidden" th:text="${caption}"></caption>
+    <thead>
+        <tr>
+            <th scope="col">Предлог</th>
+            <th scope="col">Студент</th>
+            <th scope="col">Поднесен</th>
+            <th scope="col">Состојба</th>
+            <th scope="col"><span class="visually-hidden">Дејства</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="r:${list}">
+            <td>
+                <span class="ttl" th:text="${c.title(r)}"></span>
+                <small class="note" th:text="${labels[r.kind]}"></small>
+            </td>
+            <td data-l="Студент">
+                [[${c.users[r.studentId].name()}]]
+                <small class="note">[[${c.students[r.studentId].studentIndex}]], [[${c.students[r.studentId].program}]]</small>
+            </td>
+            <td class="num" data-l="Поднесен" th:text="${#temporals.format(r.created,'dd.MM.yyyy')}"></td>
+            <td><span th:replace="~{parts::badge(${r.displayStatus()})}"></span></td>
+            <td>
+                <a class="btn small"
+                   th:classappend="${r.waiting()?'soft':'text'}"
+                   th:href="|/mentor/requests/${r.id}|"
+                   th:aria-label="|Разгледај: ${c.title(r)}, ${c.users[r.studentId].name()}|">
+                    Разгледај
+                </a>
+            </td>
+        </tr>
+    </tbody>
 </table>
 
-<table th:fragment="ownTopics" class="tbl"><caption class="visually-hidden">Мои теми</caption>
-    <thead><tr><th scope="col">Тема</th><th scope="col">Објавена</th><th scope="col">Апликации во тек</th><th scope="col">Состојба</th><th scope="col"><span class="visually-hidden">Дејства</span></th></tr></thead>
-    <tbody><tr th:each="t:${own}" th:with="pending=${c.pending(t.id)}"><td><a class="ttl" th:href="|/mentor/topics/${t.id}|" th:text="${t.title}"></a><small class="note">[[${c.areas[t.areaId].name}]], [[${#strings.toLowerCase(labels[t.kind])}]]</small></td>
-        <td class="num" data-l="Објавена" th:text="${t.published!=null?#temporals.format(t.published,'dd.MM.yyyy'):'Не'}"></td>
-        <td data-l="Апликации во тек" th:text="${pending}"></td>
-        <td><span th:replace="~{parts::badge(${t.status})}"></span></td>
-        <td><div class="acts"><a class="btn text small" th:if="${t.editable() and pending==0}" th:href="|/mentor/topics/${t.id}/edit|" th:aria-label="|Уреди: ${t.title}|">Уреди</a>
-            <form th:if="${t.status=='DRAFT'}" method="post" th:action="@{${path}}"><input type="hidden" name="key" th:value="${t.id}"><input type="hidden" name="version" th:value="${t.version}">
-                <button name="action" value="publish" data-confirm="Темата ќе биде видлива за студентите и ќе прима апликации." class="btn soft small" th:aria-label="|Објави: ${t.title}|">Објави</button></form>
-            <form th:if="${t.editable()}" method="post" class="line" th:action="@{${path}}"><input type="hidden" name="key" th:value="${t.id}"><input type="hidden" name="version" th:value="${t.version}">
-                <label th:if="${pending>0}">Причина за затворање на апликациите ([[${pending}]])<input name="reason" required maxlength="3000"></label>
-                <button name="action" value="archive" th:attr="data-confirm=${pending>0?'Ќе се затворат барања: '+pending+'. Нема автоматско враќање. Продолжи?':'Темата повеќе нема да биде видлива за студентите. Продолжи?'}" class="btn text danger small" th:aria-label="|Архивирај: ${t.title}|">Архивирај</button></form></div></td></tr></tbody>
+<table th:fragment="ownTopics" class="tbl">
+    <caption class="visually-hidden">Мои теми</caption>
+    <thead>
+        <tr>
+            <th scope="col">Тема</th>
+            <th scope="col">Објавена</th>
+            <th scope="col">Апликации во тек</th>
+            <th scope="col">Состојба</th>
+            <th scope="col"><span class="visually-hidden">Дејства</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="t:${own}" th:with="pending=${c.pending(t.id)}">
+            <td>
+                <a class="ttl" th:href="|/mentor/topics/${t.id}|" th:text="${t.title}"></a>
+                <small class="note">[[${c.areas[t.areaId].name}]], [[${#strings.toLowerCase(labels[t.kind])}]]</small>
+            </td>
+            <td class="num"
+                data-l="Објавена"
+                th:text="${t.published!=null?#temporals.format(t.published,'dd.MM.yyyy'):'Не'}"></td>
+            <td data-l="Апликации во тек" th:text="${pending}"></td>
+            <td><span th:replace="~{parts::badge(${t.status})}"></span></td>
+            <td>
+                <div class="acts">
+                    <a class="btn text small"
+                       th:if="${t.editable() and pending==0}"
+                       th:href="|/mentor/topics/${t.id}/edit|"
+                       th:aria-label="|Уреди: ${t.title}|">
+                        Уреди
+                    </a>
+                    <form th:if="${t.status=='DRAFT'}" method="post" th:action="@{${path}}">
+                        <input type="hidden" name="key" th:value="${t.id}"><input type="hidden" name="version" th:value="${t.version}">
+                        <button name="action"
+                                value="publish"
+                                data-confirm="Темата ќе биде видлива за студентите и ќе прима апликации."
+                                class="btn soft small"
+                                th:aria-label="|Објави: ${t.title}|">
+                            Објави
+                        </button>
+                    </form>
+                    <form th:if="${t.editable()}" method="post" class="line" th:action="@{${path}}">
+                        <input type="hidden" name="key" th:value="${t.id}">
+                        <input type="hidden" name="version" th:value="${t.version}">
+                        <label th:if="${pending>0}">
+                            Причина за затворање на апликациите ([[${pending}]])
+                            <input name="reason" required maxlength="3000">
+                        </label>
+                        <button name="action"
+                                value="archive"
+                                th:attr="data-confirm=${pending>0?'Ќе се затворат барања: '+pending+'. Нема автоматско враќање. Продолжи?':'Темата повеќе нема да биде видлива за студентите. Продолжи?'}"
+                                class="btn text danger small"
+                                th:aria-label="|Архивирај: ${t.title}|">
+                            Архивирај
+                        </button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    </tbody>
 </table>
 
-<fieldset th:fragment="areaChoices"><legend class="lab">Академски области</legend>
-    <div class="choices"><label class="choice" th:each="a:${c.options()}"><input type="checkbox" name="areas" th:value="${a.id}"
-        th:checked="${checkedAreas!=null?checkedAreas.contains(a.id.toString()):m.has(a.id)}"><span th:text="${a.name}"></span></label></div></fieldset>
+<fieldset th:fragment="areaChoices">
+    <legend class="lab">Академски области</legend>
+    <div class="choices">
+        <label class="choice" th:each="a:${c.options()}">
+            <input type="checkbox"
+                   name="areas"
+                   th:value="${a.id}"
+                   th:checked="${checkedAreas!=null?checkedAreas.contains(a.id.toString()):m.has(a.id)}">
+            <span th:text="${a.name}"></span>
+        </label>
+    </div>
+</fieldset>
 
 <!--/* AI помошник под полето `field` од истата форма. Се гледа во режим demo или live, за студент и ментор. */-->
 <th:block th:fragment="ai(field)">
-<div class="ai full js-only" th:with="demo=${@aiService.demo()}"
-    th:if="${(@aiService.demo() or @aiService.available()) and (c.role('STUDENT') or c.role('MENTOR'))}" th:attr="data-field=${field},data-demo=${demo?'true':null}">
-    <div class="line">
-        <button type="button" class="btn outline small" data-ai="ask"><svg th:replace="~{parts::icon('spark','s')}"></svg>Подобри со AI</button>
-        <span class="pill" th:if="${demo}">Демо режим</span>
-        <span class="note" role="status" data-ai="status"></span>
-    </div>
-    <div class="ai-box" data-ai="consent" th:unless="${demo}" role="group" aria-label="Согласност за AI" tabindex="-1" hidden>
-        <p>Текстот од ова поле ќе се испрати до надворешен AI сервис (OpenAI). Не внесувај лични податоци. Ништо друго од формата или од профилот не се испраќа. Согласноста важи додека е отворена страницава.</p>
-        <div class="line"><button type="button" class="btn soft small" data-ai="send">Се согласувам, испрати</button>
-            <button type="button" class="btn text small" data-ai="cancel">Откажи</button></div>
-    </div>
-    <div class="ai-box" data-ai="result" role="group" th:attr="aria-label=${demo?'Демонстрациски пример':'Предлог од AI'}" tabindex="-1" hidden>
-        <h3 th:text="${demo?'Демонстрациски пример':'Предлог од AI'}"></h3>
-        <p class="note" th:if="${demo}">Ова е однапред подготвен пример. Не е генериран од AI и не е преработка на твојот текст.</p>
-        <p class="multiline" data-ai="text" th:text="${!demo ? '' : field=='idea'
+    <div class="ai full js-only"
+         th:with="demo=${@aiService.demo()}"
+         th:if="${(@aiService.demo() or @aiService.available()) and (c.role('STUDENT') or c.role('MENTOR'))}"
+         th:attr="data-field=${field},data-demo=${demo?'true':null}">
+        <div class="line">
+            <button type="button" class="btn outline small" data-ai="ask">
+                <svg th:replace="~{parts::icon('spark','s')}"></svg>
+                Подобри со AI
+            </button>
+            <span class="pill" th:if="${demo}">Демо режим</span>
+            <span class="note" role="status" data-ai="status"></span>
+        </div>
+        <div class="ai-box"
+             data-ai="consent"
+             th:unless="${demo}"
+             role="group"
+             aria-label="Согласност за AI"
+             tabindex="-1"
+             hidden>
+            <p>
+                Текстот од ова поле ќе се испрати до надворешен AI сервис (OpenAI). Не внесувај лични податоци. Ништо
+                друго од формата или од профилот не се испраќа. Согласноста важи додека е отворена страницава.
+            </p>
+            <div class="line">
+                <button type="button" class="btn soft small" data-ai="send">Се согласувам, испрати</button>
+                <button type="button" class="btn text small" data-ai="cancel">Откажи</button>
+            </div>
+        </div>
+        <div class="ai-box"
+             data-ai="result"
+             role="group"
+             th:attr="aria-label=${demo?'Демонстрациски пример':'Предлог од AI'}"
+             tabindex="-1"
+             hidden>
+            <h3 th:text="${demo?'Демонстрациски пример':'Предлог од AI'}"></h3>
+            <p class="note" th:if="${demo}">
+                Ова е однапред подготвен пример. Не е генериран од AI и не е преработка на твојот текст.
+            </p>
+            <p class="multiline"
+               data-ai="text"
+               th:text="${!demo ? '' : field=='idea'
             ? 'Во дипломската работа предлагам изработка на веб-апликација за организирање групи за заедничко учење. Апликацијата ќе им овозможи на студентите да објават термин, да се приклучат кон постоечка група и да ги следат договорените средби. Решението ќе биде проверено преку однапред подготвени тест-сценарија.'
             : 'Темата опфаќа анализа, дизајн и изработка на веб-апликација за евиденција на лабораториска опрема. Апликацијата треба да овозможи преглед на достапната опрема, нејзино резервирање и следење на задолженијата. Од студентот се очекува да го образложи избраното решение и да го провери преку тест-сценарија.'}"></p>
-        <p class="note" th:if="${demo}">„Примени“ го заменува твојот опис со примерот, но не го зачувува.</p>
-        <p class="note" th:unless="${demo}">Провери го текстот. „Примени“ го заменува описот во полето, но не го зачувува.</p>
-        <div class="line"><button type="button" class="btn soft small" data-ai="apply">Примени</button>
-            <button type="button" class="btn text small" data-ai="reject">Отфрли</button></div>
+            <p class="note" th:if="${demo}">„Примени“ го заменува твојот опис со примерот, но не го зачувува.</p>
+            <p class="note" th:unless="${demo}">
+                Провери го текстот. „Примени“ го заменува описот во полето, но не го зачувува.
+            </p>
+            <div class="line">
+                <button type="button" class="btn soft small" data-ai="apply">Примени</button>
+                <button type="button" class="btn text small" data-ai="reject">Отфрли</button>
+            </div>
+        </div>
     </div>
-</div>
 </th:block>

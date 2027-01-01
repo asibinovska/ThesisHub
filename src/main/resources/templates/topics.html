@@ -1,72 +1,133 @@
 <div th:fragment="body" class="wrap public">
-    <div class="pagehead"><h1>Дипломски теми</h1>
-        <p class="lead">Избери тема со ментор што прима апликации или земи идеја како основа за сопствен предлог.</p></div>
+    <div class="pagehead">
+        <h1>Дипломски теми</h1>
+        <p class="lead">Избери тема со ментор што прима апликации или земи идеја како основа за сопствен предлог.</p>
+    </div>
     <form class="filters" role="search">
         <div class="bar">
-            <label>Пребарување<input name="q" type="search" autocomplete="off" placeholder="Наслов, ментор или технологија…" th:value="${param.q}"></label>
-            <label>Академска област<select name="area">
-                <option value="">Сите области</option>
-                <option th:each="area:${c.topicAreas()}" th:value="${area.id}" th:text="${area.name}"
-                        th:selected="${param.area!=null and param.area[0]==area.id.toString()}"></option>
-            </select></label>
-            <label>Вид објава<select name="status">
-                <option value="">Сите теми</option>
-                <option value="AVAILABLE" th:selected="${param.status!=null and param.status[0]=='AVAILABLE'}">Примаат апликации</option>
-                <option value="IDEA" th:selected="${param.status!=null and param.status[0]=='IDEA'}">Идеи на ThesisHub</option>
-                <option value="OFFICIAL" th:selected="${param.status!=null and param.status[0]=='OFFICIAL'}">Официјално објавени</option>
-                <option value="ASSIGNED" th:selected="${param.status!=null and param.status[0]=='ASSIGNED'}">Доделени</option>
-            </select></label>
-            <label>Ниво<select name="level">
-                <option value="">Сите нивоа</option>
-                <option th:each="level:${ {'BEGINNER','INTERMEDIATE','ADVANCED'} }" th:value="${level}" th:text="${labels[level]}"
-                        th:selected="${param.level!=null and param.level[0]==level}"></option>
-            </select></label>
+            <label>
+                Пребарување
+                <input name="q"
+                       type="search"
+                       autocomplete="off"
+                       placeholder="Наслов, ментор или технологија…"
+                       th:value="${param.q}">
+            </label>
+            <label>
+                Академска област
+                <select name="area">
+                    <option value="">Сите области</option>
+                    <option th:each="area:${c.topicAreas()}"
+                            th:value="${area.id}"
+                            th:text="${area.name}"
+                            th:selected="${param.area!=null and param.area[0]==area.id.toString()}"></option>
+                </select>
+            </label>
+            <label>
+                Вид објава
+                <select name="status">
+                    <option value="">Сите теми</option>
+                    <option value="AVAILABLE" th:selected="${param.status!=null and param.status[0]=='AVAILABLE'}">
+                        Примаат апликации
+                    </option>
+                    <option value="IDEA" th:selected="${param.status!=null and param.status[0]=='IDEA'}">
+                        Идеи на ThesisHub
+                    </option>
+                    <option value="OFFICIAL" th:selected="${param.status!=null and param.status[0]=='OFFICIAL'}">
+                        Официјално објавени
+                    </option>
+                    <option value="ASSIGNED" th:selected="${param.status!=null and param.status[0]=='ASSIGNED'}">
+                        Доделени
+                    </option>
+                </select>
+            </label>
+            <label>
+                Ниво
+                <select name="level">
+                    <option value="">Сите нивоа</option>
+                    <option th:each="level:${ {'BEGINNER','INTERMEDIATE','ADVANCED'} }"
+                            th:value="${level}"
+                            th:text="${labels[level]}"
+                            th:selected="${param.level!=null and param.level[0]==level}"></option>
+                </select>
+            </label>
             <button class="btn primary">Примени филтри</button>
         </div>
         <details th:open="${!#strings.isEmpty(param.kind) or !#strings.isEmpty(param.tech) or !#strings.isEmpty(param.mentor) or !#strings.isEmpty(param.subject) or !#strings.isEmpty(param.sort)}">
             <summary>Уште филтри и подредување</summary>
             <div class="bar">
-                <label>Тип на тема<select name="kind">
-                    <option value="">Сите типови</option>
-                    <option th:each="k:${ {'PRACTICAL','RESEARCH','THEORETICAL','MIXED'} }" th:value="${k}" th:text="${labels[k]}"
-                            th:selected="${param.kind!=null and param.kind[0]==k}"></option>
-                </select></label>
-                <label th:if="${!c.topicTags().empty}">Технологија<select name="tech">
-                    <option value="">Сите технологии</option>
-                    <option th:each="tech:${c.topicTags()}" th:value="${tech}" th:text="${tech}"
-                            th:selected="${param.tech!=null and param.tech[0]==tech}"></option>
-                </select></label>
-                <label>Ментор<select name="mentor">
-                    <option value="">Сите ментори</option>
-                    <option th:each="m:${c.directory()}" th:if="${m.source==null or c.recipient(m.id)!=m.id}" th:value="${m.id}"
-                            th:selected="${param.mentor!=null and param.mentor[0]==m.id.toString()}" th:text="${c.users[m.id].name()}"></option>
-                </select></label>
-                <label th:if="${!subjects.empty}">Поврзан предмет<select name="subject">
-                    <option value="">Сите предмети</option>
-                    <option th:each="subject:${subjects}" th:value="${subject.code()}" th:text="${subject.name()}"
-                            th:selected="${param.subject!=null and param.subject[0]==subject.code()}"></option>
-                </select></label>
-                <label>Подреди според<select name="sort">
-                    <option value="">Најнови</option>
-                    <option value="old" th:selected="${param.sort!=null and param.sort[0]=='old'}">Најстари</option>
-                    <option value="az" th:selected="${param.sort!=null and param.sort[0]=='az'}">Наслов А–Ш</option>
-                </select></label>
+                <label>
+                    Тип на тема
+                    <select name="kind">
+                        <option value="">Сите типови</option>
+                        <option th:each="k:${ {'PRACTICAL','RESEARCH','THEORETICAL','MIXED'} }"
+                                th:value="${k}"
+                                th:text="${labels[k]}"
+                                th:selected="${param.kind!=null and param.kind[0]==k}"></option>
+                    </select>
+                </label>
+                <label th:if="${!c.topicTags().empty}">
+                    Технологија
+                    <select name="tech">
+                        <option value="">Сите технологии</option>
+                        <option th:each="tech:${c.topicTags()}"
+                                th:value="${tech}"
+                                th:text="${tech}"
+                                th:selected="${param.tech!=null and param.tech[0]==tech}"></option>
+                    </select>
+                </label>
+                <label>
+                    Ментор
+                    <select name="mentor">
+                        <option value="">Сите ментори</option>
+                        <option th:each="m:${c.directory()}"
+                                th:if="${m.source==null or c.recipient(m.id)!=m.id}"
+                                th:value="${m.id}"
+                                th:selected="${param.mentor!=null and param.mentor[0]==m.id.toString()}"
+                                th:text="${c.users[m.id].name()}"></option>
+                    </select>
+                </label>
+                <label th:if="${!subjects.empty}">
+                    Поврзан предмет
+                    <select name="subject">
+                        <option value="">Сите предмети</option>
+                        <option th:each="subject:${subjects}"
+                                th:value="${subject.code()}"
+                                th:text="${subject.name()}"
+                                th:selected="${param.subject!=null and param.subject[0]==subject.code()}"></option>
+                    </select>
+                </label>
+                <label>
+                    Подреди според
+                    <select name="sort">
+                        <option value="">Најнови</option>
+                        <option value="old" th:selected="${param.sort!=null and param.sort[0]=='old'}">Најстари</option>
+                        <option value="az" th:selected="${param.sort!=null and param.sort[0]=='az'}">Наслов А–Ш</option>
+                    </select>
+                </label>
             </div>
         </details>
     </form>
     <div class="resline">
         <p class="count" th:text="${total} + (${total%10==1 and total%100!=11} ? ' тема' : ' теми')"></p>
         <div class="chips" th:if="${!chips.empty}">
-            <a th:each="chip:${chips}" th:href="${chip.value}"><span class="visually-hidden">Отстрани филтер: </span>[[${chip.key}]]<svg th:replace="~{parts::icon('x','s')}"></svg></a>
+            <a th:each="chip:${chips}" th:href="${chip.value}">
+                <span class="visually-hidden">Отстрани филтер: </span>
+                [[${chip.key}]]
+                <svg th:replace="~{parts::icon('x','s')}"></svg>
+            </a>
             <a class="all" href="/topics">Исчисти ги сите</a>
         </div>
     </div>
     <h2 class="visually-hidden">Резултати</h2>
-    <div class="empty" th:if="${total==0}"><svg th:replace="~{parts::icon('search','l')}"></svg>
+    <div class="empty" th:if="${total==0}">
+        <svg th:replace="~{parts::icon('search','l')}"></svg>
         <h2>Нема теми за овие филтри</h2>
         <p>Отстрани еден од филтрите или подготви предлог со своја идеја.</p>
-        <div class="line"><a class="btn primary" href="/topics">Исчисти ги филтрите</a><a class="btn outline"
-            th:if="${c.me==null or c.role('STUDENT')}" href="/thesis-builder">Предложи идеја</a></div>
+        <div class="line">
+            <a class="btn primary" href="/topics">Исчисти ги филтрите</a>
+            <a class="btn outline" th:if="${c.me==null or c.role('STUDENT')}" href="/thesis-builder">Предложи идеја</a>
+        </div>
     </div>
     <div class="cards">
         <th:block th:each="t:${rows}"><article th:replace="~{parts::card(${t})}"></article></th:block>

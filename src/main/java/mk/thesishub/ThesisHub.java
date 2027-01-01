@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class ThesisHub {
-  public static void main(String[] args) {
-    SpringApplication.run(ThesisHub.class, args);
-  }
+    public static void main(String[] args) {
+        SpringApplication.run(ThesisHub.class, args);
+    }
 }
