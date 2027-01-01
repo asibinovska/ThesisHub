@@ -1,5 +1,5 @@
 target/
-.idea/
+.idea/*
 *.iml
 .env
 .DS_Store
@@ -11,7 +11,9 @@ target/
 *.log
 
 # IntelliJ IDEA
-.idea/
+.idea/*
+# Стилот на кодот оди во Git: SQL миграциите и шаблоните не се форматираат автоматски.
+!.idea/codeStyles/
 *.iml
 out/
 
