@@ -233,20 +233,20 @@ details.extra > :not(summary) { margin: 0 18px 18px; }
 .stage.md .b-front::after { border-width: 1px; outline-offset: -4px; }
 
 /* Книгата на почетната: --w е страница при читање, --s големина кога е затворена, --box висина на просторот, --f основна големина на текстот.
-   Местото се зема од празниот простор до десниот раб и од вертикалните маргини, па висината на hero не се менува. */
-.folio { container-type: inline-size; margin: -40px calc((100vw - min(1200px, 100vw - 64px)) / -2 + 2px) -26px -82px; }
-@media (max-width: 1263px) { .folio { margin-left: -46px; } }
-.folio .stage { --w: min(414px, 48.4cqw); --h: clamp(450px, var(--w) * 1.53, 556px); --s: 1; --box: 574px; --f: max(14.5px, var(--w) * .049); height: var(--box); grid-template-rows: 100%; padding: 0; perspective: 1900px; touch-action: pan-y; transition: height .7s cubic-bezier(.3, .7, .2, 1), perspective-origin .9s cubic-bezier(.3, .7, .2, 1); }
+   Десниот раб е на 70 px од екранот, а левиот најмалку 40 px од насловот. Висината на hero ја одредува --box. */
+.home .hero .wrap { padding: 34px 0 24px; }
+.folio { --edge: clamp(32px, (100vw - 1200px) / 2, 360px); --wide: min(634px, 100% + 44px + var(--edge) - 70px); container-type: inline-size; width: var(--wide); margin-left: calc(100% + var(--edge) - 70px - var(--wide)); }
+.folio .stage { --w: min(308px, 48.6cqw); --h: 408px; --s: .92; --box: 430px; --f: max(14.5px, var(--w) * .049); height: var(--box); grid-template-rows: 100%; padding: 0; perspective: 1900px; touch-action: pan-y; transition: height .7s cubic-bezier(.3, .7, .2, 1), perspective-origin .9s cubic-bezier(.3, .7, .2, 1); }
 .folio .stage.open { perspective-origin: 50% 30%; }
 .folio .stage::before { content: ""; position: absolute; z-index: -3; inset: 0; background: radial-gradient(closest-side, #fff, #ffffff80 45%, transparent); }
 .folio .stage::after { left: calc(50% - var(--w) * .6); bottom: calc((var(--box) - var(--h)) / 2 - 12px); width: calc(var(--w) * 1.4); transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
 .folio .stage.open::after { transform: translateY(-10px) scaleX(1.55) rotate(0deg); }
-.rosette { position: absolute; z-index: -2; left: 50%; top: 50%; width: min(100%, var(--box)); aspect-ratio: 1; translate: -50% -50%; fill: none; stroke: var(--gold); stroke-width: 1; opacity: .62; pointer-events: none; transition: rotate 1.4s cubic-bezier(.3, .7, .2, 1), scale 1.4s cubic-bezier(.3, .7, .2, 1); }
+.rosette { position: absolute; z-index: -2; left: 50%; top: 50%; width: min(100%, var(--box) + 36px); aspect-ratio: 1; translate: -50% calc(-50% - 8px); fill: none; stroke: var(--gold); stroke-width: 1; opacity: .62; pointer-events: none; transition: rotate 1.4s cubic-bezier(.3, .7, .2, 1), scale 1.4s cubic-bezier(.3, .7, .2, 1); }
 .rosette .ticks { stroke-width: 7; stroke-dasharray: 1 7.586; opacity: .6; }
 .rosette .faint { opacity: .5; }
 .rosette .gem { fill: var(--gold); stroke: none; }
-.stage.open .rosette { rotate: 90deg; scale: 1.35; mask-image: linear-gradient(to top, transparent 4%, #000 16%); }
-.folio .turner { position: relative; z-index: 1; }
+.stage.open .rosette { rotate: 90deg; }
+.folio .turner { position: relative; z-index: 1; margin-top: 14px; }
 .folio .book { transform: scale(var(--s)) rotateX(-9deg) rotateY(27deg); transition: transform .9s cubic-bezier(.3, .7, .2, 1); cursor: pointer; }
 .folio .open .book { transform: translateX(50%) rotateX(5deg) rotateY(-7deg); cursor: auto; }
 .folio .book > * { backface-visibility: visible; }
@@ -281,7 +281,7 @@ details.extra > :not(summary) { margin: 0 18px 18px; }
 .folio .avail.open { background: var(--good); }
 .folio .avail.idea { background: #f6eedd; }
 .leaf-title { padding-bottom: .12em; font: 600 calc(var(--f) * 1.72)/1.18 var(--serif); color: var(--navy); text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.leaf-title.long { font-size: calc(var(--f) * 1.32); }
+.leaf-title.long { font-size: calc(var(--f) * 1.32); -webkit-line-clamp: 3; }
 .folio dl { border-top: 1px solid #e0cfa6; }
 .folio dl > div { display: grid; grid-template-columns: auto 1fr; gap: 0 calc(var(--f) * .7); align-items: center; padding: calc(var(--f) * .45) 0; border-bottom: 1px solid #ebe1cb; }
 .folio dl .ic { grid-row: span 2; width: calc(var(--f) * 1.45); height: calc(var(--f) * 1.45); color: var(--gold); }
@@ -300,30 +300,30 @@ details.extra > :not(summary) { margin: 0 18px 18px; }
 .folio-count { font-size: 13.5px; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; }
 .folio-list { display: grid; gap: 4px; justify-content: center; font-size: 15px; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .folio .stage:not(.open):hover .book { transform: translateY(-14px) scale(calc(var(--s) * .94)) rotateX(-5deg) rotateY(-5deg); }
+    .folio .stage:not(.open):hover .book { transform: translateY(-8px) scale(calc(var(--s) * .95)) rotateX(-5deg) rotateY(-5deg); }
     .folio .stage:not(.open):hover .lid { transform: translateZ(calc(var(--d) / 2)) rotateY(-24deg); }
 }
 /* една страница: корицата и свртените листови исчезнуваат откако ќе се отворат */
-@media (max-width: 1180px) {
-    .folio { margin: -34px -18px -24px -26px; }
-    .folio .stage { --w: min(356px, 92cqw); --h: 486px; --s: .92; --box: 498px; --f: 14.5px; }
+@media (max-width: 1263px) {
+    .home .hero .wrap { padding: 28px 0 20px; }
+    .folio { width: auto; margin: 0; }
+    .folio .stage { --w: min(312px, 98cqw); --h: 410px; --s: .9; --box: 422px; --f: 14.5px; }
     .folio .open .book { transform: rotateX(4deg) rotateY(-4deg); }
     .folio .stage::after { bottom: 4px; }
     .folio .stage.open::after { transform: none; }
-    .stage.open .rosette { scale: 1.12; mask-image: none; }
     .lid > *, .leaf { transition: opacity .25s .3s; }
     .open .lid > *, .open .turned .leaf { opacity: 0; }
-    .leaf.right { gap: 10px; padding: 20px 22px 18px 34px; }
-    .solo { display: grid; gap: 8px; }
+    .leaf.right { gap: 6px; padding: 13px 18px 12px 32px; }
+    .solo { display: grid; gap: 5px; }
     .solo .avail { justify-self: start; }
-    .solo .leaf-title { font-size: 21px; -webkit-line-clamp: 3; }
+    .solo .leaf-title { font-size: 19px; -webkit-line-clamp: 3; }
     .solo .leaf-title.long { font-size: 18px; }
-    .solo dl > div { padding: 4px 0; }
+    .solo dl > div { padding: 3px 0; }
     .solo dt { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
     .solo dl .ic { grid-row: auto; width: 18px; height: 18px; }
     .solo dd { -webkit-line-clamp: 1; }
     .leaf-head { padding-bottom: 4px; }
-    .leaf-sum { -webkit-line-clamp: 4; line-height: 1.45; }
+    .leaf-sum { -webkit-line-clamp: 3; line-height: 1.45; }
     .chips { max-height: 62px; }
 }
 
@@ -716,9 +716,13 @@ blockquote b { display: block; font-size: 14.5px; color: var(--navy); }
     .hero .lead { margin: 14px 0 22px; font-size: 17px; }
     .hero .btn { flex: 1 1 100%; }
     .stage { --w: 200px; }
-    .folio { margin: -8px -6px -4px; }
-    .folio .stage { --s: .67; --box: 342px; }
-    .folio .stage.open { --box: 506px; }
+    .home .hero .wrap { gap: 16px; padding: 24px 0 18px; }
+    .folio .stage { --w: min(336px, 94cqw); --h: 470px; --s: .54; --box: 290px; }
+    .folio .rosette { width: min(100%, 300px); translate: -50% -50%; }
+    .folio .leaf.right { gap: 10px; padding-block: 18px 16px; }
+    .solo { gap: 8px; }
+    .folio .stage.open { --box: 484px; }
+    .folio .leaf-sum { -webkit-line-clamp: 4; }
     .sec { margin-top: 48px; }
     .sec-head { margin-bottom: 18px; }
     .band { padding: 32px 0; }
