@@ -82,16 +82,20 @@ all('.ai').forEach(box => {
         part('result').hidden = true;
         part('status').textContent = field.value.trim() ? '' : 'Најпрво внеси опис што сакаш да го подобриш.';
         if (!field.value.trim()) return field.focus();
+        if (box.dataset.demo) { // готовиот пример е веќе во страницата, па ништо не се испраќа
+            part('result').hidden = false;
+            return part('result').focus({preventScroll: true});
+        }
         if (agreed) return improveText(box, field);
         part('consent').hidden = false;
         part('consent').focus({preventScroll: true});
     };
-    part('send').onclick = () => {
+    if (!box.dataset.demo) part('send').onclick = () => {
         if (part('ask').disabled) return;
         agreed = true;
         improveText(box, field);
     };
-    part('cancel').onclick = () => close('consent');
+    if (!box.dataset.demo) part('cancel').onclick = () => close('consent');
     part('reject').onclick = () => close('result');
     part('apply').onclick = () => {
         field.value = part('text').textContent;

@@ -20,7 +20,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/** The assistant over HTTP and in Chrome, with a simulated API. */
+/** Live mode: the assistant over HTTP and in Chrome, with a simulated API. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "spring.flyway.schemas=ai_assistant", "spring.jpa.properties.hibernate.default_schema=ai_assistant",
     "spring.datasource.hikari.schema=ai_assistant", "thesishub.sample-workflows=true", "server.address=127.0.0.1"})
@@ -37,7 +37,7 @@ class AiAssistantIT extends IsolatedDatabaseIT {
   WebDriverWait wait;
 
   @DynamicPropertySource static void simulatedApi(DynamicPropertyRegistry registry) {
-    registry.add("thesishub.ai.enabled", () -> true);
+    registry.add("thesishub.ai.mode", () -> "live");
     registry.add("thesishub.ai.key", () -> FakeAi.KEY);
     registry.add("thesishub.ai.url", api::url);
   }

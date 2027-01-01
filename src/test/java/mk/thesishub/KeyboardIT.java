@@ -93,6 +93,52 @@ class KeyboardIT extends IsolatedDatabaseIT {
     wait.until(d -> !d.findElements(By.cssSelector("button[value=accept]")).isEmpty());
   }
 
+  @Test void mentorUsesTheAiDemoWithoutAnyRequest() {
+    login("mentor", "MentorDemo123!");
+    open("/mentor/topics/new");
+    aiDemo("description", "лабораториска опрема");
+  }
+
+  @Test void studentUsesTheAiDemoWithoutAnyRequest() {
+    login("student8", "StudentDemo123!");
+    open("/thesis-builder");
+    tabTo("main form[action$='/thesis-builder/start'] button");
+    press(Keys.ENTER);
+    wait.until(d -> !d.findElements(By.name("idea")).isEmpty());
+    aiDemo("idea", "заедничко учење");
+  }
+
+  /** Empty field, reject, apply and manual editing; the browser sends nothing while the example is used. */
+  void aiDemo(String name, String example) {
+    var field = browser.findElement(By.name(name));
+    var result = browser.findElement(By.cssSelector("[data-ai=result]"));
+    browser.executeScript("performance.clearResourceTimings()");
+    tabTo("[data-ai=ask]");
+    press(Keys.ENTER);
+    assertEquals("Најпрво внеси опис што сакаш да го подобриш.",
+        browser.findElement(By.cssSelector("[data-ai=status]")).getText());
+    assertFalse(result.isDisplayed());
+    assertEquals(name, focused().getAttribute("name"));
+    press("мој опис");
+    tabTo("[data-ai=ask]");
+    press(Keys.ENTER);
+    assertTrue(result.isDisplayed());
+    assertTrue(result.getText().contains("Не е генериран од AI") && result.getText().contains(example));
+    assertEquals("мој опис", field.getDomProperty("value"), "Полето не се менува без „Примени“");
+    tabTo("[data-ai=reject]");
+    press(Keys.ENTER);
+    assertFalse(result.isDisplayed());
+    assertEquals("мој опис", field.getDomProperty("value"));
+    press(Keys.ENTER);
+    tabTo("[data-ai=apply]");
+    press(Keys.ENTER);
+    assertTrue(field.getDomProperty("value").contains(example));
+    press(Keys.END, " Рачна измена.");
+    assertTrue(field.getDomProperty("value").contains("Рачна измена."));
+    assertEquals(0L, browser.executeScript(
+        "return performance.getEntriesByType('resource').filter(r => r.initiatorType === 'fetch' || r.initiatorType === 'xmlhttprequest').length"));
+  }
+
   @Test void paragraphsDoNotKeepLineBreaksFromTheTemplate() {
     open("/about");
     assertEquals("normal", browser.executeScript("return getComputedStyle(document.querySelector('main p')).whiteSpace"));

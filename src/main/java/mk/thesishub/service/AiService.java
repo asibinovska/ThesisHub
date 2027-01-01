@@ -38,18 +38,20 @@ public class AiService {
 
   private record Usage(Instant start, int calls) {}
 
-  private final boolean available;
+  private final boolean available, demo;
   private final String model;
   private final RestClient api;
   private final Map<Long, Usage> usage = new ConcurrentHashMap<>();
 
   AiService(
-      @Value("${thesishub.ai.enabled}") boolean enabled,
+      @Value("${thesishub.ai.mode}") String mode,
       @Value("${thesishub.ai.key}") String key,
       @Value("${thesishub.ai.model}") String model,
       @Value("${thesishub.ai.url}") String url,
       @Value("${thesishub.ai.timeout}") Duration timeout) {
-    available = enabled && !key.isBlank();
+    // Any other value, "disabled" included, hides the assistant.
+    demo = mode.strip().equalsIgnoreCase("demo");
+    available = mode.strip().equalsIgnoreCase("live") && !key.isBlank();
     this.model = model;
     var http = new JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(timeout).build());
     http.setReadTimeout(timeout);
@@ -57,7 +59,12 @@ public class AiService {
         .defaultHeaders(h -> h.setBearerAuth(key.strip())).build();
   }
 
-  /** The templates show the button only when this is true. */
+  /** The form shows a prepared example. This class is then never asked for a text. */
+  public boolean demo() {
+    return demo;
+  }
+
+  /** Live mode with a key: the only case in which a text is sent to OpenAI. */
   public boolean available() {
     return available;
   }

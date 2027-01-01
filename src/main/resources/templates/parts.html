@@ -183,22 +183,28 @@
     <div class="choices"><label class="choice" th:each="a:${c.options()}"><input type="checkbox" name="areas" th:value="${a.id}"
         th:checked="${checkedAreas!=null?checkedAreas.contains(a.id.toString()):m.has(a.id)}"><span th:text="${a.name}"></span></label></div></fieldset>
 
-<!--/* AI помошник под полето `field` од истата форма. Се гледа само кога е конфигуриран, за студент и ментор. */-->
+<!--/* AI помошник под полето `field` од истата форма. Се гледа во режим demo или live, за студент и ментор. */-->
 <th:block th:fragment="ai(field)">
-<div class="ai full js-only" th:if="${@aiService.available() and (c.role('STUDENT') or c.role('MENTOR'))}" th:attr="data-field=${field}">
+<div class="ai full js-only" th:with="demo=${@aiService.demo()}"
+    th:if="${(@aiService.demo() or @aiService.available()) and (c.role('STUDENT') or c.role('MENTOR'))}" th:attr="data-field=${field},data-demo=${demo?'true':null}">
     <div class="line">
         <button type="button" class="btn outline small" data-ai="ask"><svg th:replace="~{parts::icon('spark','s')}"></svg>Подобри со AI</button>
+        <span class="pill" th:if="${demo}">Демо режим</span>
         <span class="note" role="status" data-ai="status"></span>
     </div>
-    <div class="ai-box" data-ai="consent" role="group" aria-label="Согласност за AI" tabindex="-1" hidden>
+    <div class="ai-box" data-ai="consent" th:unless="${demo}" role="group" aria-label="Согласност за AI" tabindex="-1" hidden>
         <p>Текстот од ова поле ќе се испрати до надворешен AI сервис (OpenAI). Не внесувај лични податоци. Ништо друго од формата или од профилот не се испраќа. Согласноста важи додека е отворена страницава.</p>
         <div class="line"><button type="button" class="btn soft small" data-ai="send">Се согласувам, испрати</button>
             <button type="button" class="btn text small" data-ai="cancel">Откажи</button></div>
     </div>
-    <div class="ai-box" data-ai="result" role="group" aria-label="Предлог од AI" tabindex="-1" hidden>
-        <h3>Предлог од AI</h3>
-        <p class="multiline" data-ai="text"></p>
-        <p class="note">Провери го текстот. „Примени“ го заменува описот во полето, но не го зачувува.</p>
+    <div class="ai-box" data-ai="result" role="group" th:attr="aria-label=${demo?'Демонстрациски пример':'Предлог од AI'}" tabindex="-1" hidden>
+        <h3 th:text="${demo?'Демонстрациски пример':'Предлог од AI'}"></h3>
+        <p class="note" th:if="${demo}">Ова е однапред подготвен пример. Не е генериран од AI и не е преработка на твојот текст.</p>
+        <p class="multiline" data-ai="text" th:text="${!demo ? '' : field=='idea'
+            ? 'Во дипломската работа предлагам изработка на веб-апликација за организирање групи за заедничко учење. Апликацијата ќе им овозможи на студентите да објават термин, да се приклучат кон постоечка група и да ги следат договорените средби. Решението ќе биде проверено преку однапред подготвени тест-сценарија.'
+            : 'Темата опфаќа анализа, дизајн и изработка на веб-апликација за евиденција на лабораториска опрема. Апликацијата треба да овозможи преглед на достапната опрема, нејзино резервирање и следење на задолженијата. Од студентот се очекува да го образложи избраното решение и да го провери преку тест-сценарија.'}"></p>
+        <p class="note" th:if="${demo}">„Примени“ го заменува твојот опис со примерот, но не го зачувува.</p>
+        <p class="note" th:unless="${demo}">Провери го текстот. „Примени“ го заменува описот во полето, но не го зачувува.</p>
         <div class="line"><button type="button" class="btn soft small" data-ai="apply">Примени</button>
             <button type="button" class="btn text small" data-ai="reject">Отфрли</button></div>
     </div>

@@ -6,16 +6,19 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.TestPropertySource;
 
-/** Without configuration the application works as before and does not show the assistant. */
+/** AI_MODE=disabled: the application works as before and does not show the assistant. */
+@TestPropertySource(properties = "thesishub.ai.mode=disabled")
 class AiDisabledIT extends WebFlowIT {
   @Test void formsDoNotShowTheAssistant() throws Exception {
-    assertFalse(page(2, "MENTOR", "/mentor/topics/new").contains("Подобри со AI"));
+    String topic = page(2, "MENTOR", "/mentor/topics/new");
+    assertFalse(topic.contains("Подобри со AI") || topic.contains("Демо режим"));
     String builder = mvc.perform(post("/thesis-builder/start").with(user("8").roles("STUDENT")).with(csrf()))
         .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
     String form = page(8, "STUDENT", builder);
     assertTrue(form.contains("name=\"idea\""));
-    assertFalse(form.contains("Подобри со AI"));
+    assertFalse(form.contains("Подобри со AI") || form.contains("Демо режим"));
   }
 
   @Test void directRequestGetsAnExplanation() throws Exception {

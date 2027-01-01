@@ -9,8 +9,10 @@ import java.util.TreeSet;
 import mk.thesishub.FakeAi;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.core.io.FileSystemResource;
 
 /** The AI client against a simulated API on localhost. */
 @ExtendWith(OutputCaptureExtension.class)
@@ -23,12 +25,12 @@ class AiServiceTest {
     api.close();
   }
 
-  AiService service(boolean enabled, String key) {
-    return new AiService(enabled, key, "gpt-6-luna", api.url(), Duration.ofMillis(700));
+  AiService service(String mode, String key) {
+    return new AiService(mode, key, "gpt-6-luna", api.url(), Duration.ofMillis(700));
   }
 
   AiService ready() {
-    return service(true, FakeAi.KEY);
+    return service("live", FakeAi.KEY);
   }
 
   void refused(int status, String message, AiService service, String text) {
@@ -38,17 +40,37 @@ class AiServiceTest {
   }
 
   @Test void disabledAssistantNeverCallsTheApi() {
-    var service = service(false, FakeAi.KEY);
-    assertFalse(service.available());
+    var service = service("disabled", FakeAi.KEY);
+    assertFalse(service.available() || service.demo());
     refused(503, UNAVAILABLE, service, "Опис");
     assertTrue(api.bodies.isEmpty());
   }
 
   @Test void missingKeyKeepsTheAssistantOff() {
-    var service = service(true, " ");
+    var service = service("live", " ");
+    assertFalse(service.available() || service.demo());
+    refused(503, UNAVAILABLE, service, "Опис");
+    assertTrue(api.bodies.isEmpty());
+  }
+
+  @Test void demoNeverCallsTheApiEvenWithAKey() {
+    var service = service("demo", FakeAi.KEY);
+    assertTrue(service.demo());
     assertFalse(service.available());
     refused(503, UNAVAILABLE, service, "Опис");
     assertTrue(api.bodies.isEmpty());
+  }
+
+  @Test void unknownModeIsTreatedAsDisabled() {
+    for (String mode : new String[] {"", "true", "production"})
+      assertFalse(service(mode, FakeAi.KEY).available() || service(mode, FakeAi.KEY).demo(), mode);
+    assertTrue(service(" LIVE ", FakeAi.KEY).available());
+  }
+
+  @Test void demoIsTheDefaultMode() throws Exception {
+    var main = new YamlPropertySourceLoader()
+        .load("main", new FileSystemResource("src/main/resources/application.yml")).getFirst();
+    assertEquals("${AI_MODE:demo}", main.getProperty("thesishub.ai.mode"));
   }
 
   @Test void sendsOnlyTheTextAndReturnsTheImprovedOne() throws Exception {
@@ -99,7 +121,7 @@ class AiServiceTest {
   }
 
   @Test void malformedKeyIsNeitherShownNorLogged(CapturedOutput log) {
-    refused(503, UNAVAILABLE, service(true, "secret\nkey"), "Опис");
+    refused(503, UNAVAILABLE, service("live", "secret\nkey"), "Опис");
     assertFalse(log.getAll().contains("secret"));
   }
 
