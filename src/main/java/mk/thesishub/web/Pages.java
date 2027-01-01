@@ -192,9 +192,7 @@ public class Pages {
                 Collections.reverse(list);
             }
             if (sort.equals("az")) {
-                list.sort(
-                        Comparator.comparing(
-                                t -> t.title, java.text.Collator.getInstance(Locale.forLanguageTag("mk"))));
+                list.sort(Comparator.comparing(t -> t.title, Area.ALPHABET));
             }
             paginate(list, 9, params, model);
             return view(model, "topics");

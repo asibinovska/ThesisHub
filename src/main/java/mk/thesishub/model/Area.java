@@ -16,7 +16,7 @@ public class Area {
     public String description;
     public boolean active;
 
-    private static final Collator ALPHABET = macedonianAlphabet();
+    public static final Collator ALPHABET = macedonianAlphabet();
 
     public static final Comparator<Area> BY_NAME = Comparator.comparing(area -> area.name, ALPHABET);
 

@@ -307,6 +307,23 @@ class PresentationIT extends WebFlowIT {
         }
     }
 
+    @Test
+    @DisplayName("„А–Ш“ ги реди темите по македонска азбука")
+    void topicTitlesFollowTheMacedonianOrder() throws Exception {
+        List<String> expected = List.of("Датотеки", "Ѓеодезија", "Европа", "Јазици", "Кодови", "Темели", "Ќелии",
+                "Училишта");
+        List<String> ids = db.queryForList("select id from topics where status='IDEA' order by id limit 8",
+                String.class);
+        for (int i = 0; i < ids.size(); i++) {
+            // 3 and 8 have no common divisor, so the titles are stored out of order.
+            db.update("update topics set title=? where id=?", "Азбучник " + expected.get(i * 3 % 8),
+                    Long.valueOf(ids.get(i)));
+        }
+        em.clear();
+        var titles = Pattern.compile("Азбучник (\\p{L}+)</a>").matcher(guest("/topics?q=Азбучник&sort=az"));
+        assertEquals(expected, titles.results().map(title -> title.group(1)).toList());
+    }
+
     /** The visible text of a page, with single spaces. */
     private String plain(String url) throws Exception {
         em.clear();
