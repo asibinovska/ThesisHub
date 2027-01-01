@@ -1,19 +1,12 @@
 <div th:fragment="body">
-    <form class="box paper stack" method="post" th:action="@{${path}}">
-        <h1 class="form-title">Уреди сметка</h1>
-        <input type="hidden" name="key" th:value="${u.id}">
-        <label>Име *<input type="text" name="first" maxlength="3000" required
-                           th:value="${old!=null and old.containsKey('first')?old['first']:u.firstName}">
-        </label>
-        <label>Презиме *<input type="text" name="last" maxlength="3000" required
-                               th:value="${old!=null and old.containsKey('last')?old['last']:u.lastName}">
-        </label>
-        <label>Електронска адреса *<input type="email" name="email" maxlength="3000" required
-                                          th:value="${old!=null and old.containsKey('email')?old['email']:u.email}">
-        </label>
-        <div class="line">
-            <button name="action" value="user" class="primary">Зачувај промени</button>
-            <a href="/admin/users">Откажи</a>
+    <a class="crumb" href="/admin/users"><svg th:replace="~{parts::icon('chevron','')}"></svg>Корисници</a>
+    <div class="hd"><h1>Уреди сметка</h1></div>
+    <form class="panel formcard" method="post" th:action="@{${path}}"><input type="hidden" name="key" th:value="${u.id}">
+        <div class="formgrid">
+            <label>Име<input type="text" name="first" maxlength="3000" required th:value="${old!=null and old.containsKey('first')?old['first']:u.firstName}"></label>
+            <label>Презиме<input type="text" name="last" maxlength="3000" required th:value="${old!=null and old.containsKey('last')?old['last']:u.lastName}"></label>
+            <label class="full">Електронска адреса<input type="email" name="email" spellcheck="false" maxlength="3000" required th:value="${old!=null and old.containsKey('email')?old['email']:u.email}"></label>
         </div>
+        <div class="actions"><button name="action" value="user" class="btn primary">Зачувај промени</button><a class="btn text" href="/admin/users">Откажи</a></div>
     </form>
 </div>

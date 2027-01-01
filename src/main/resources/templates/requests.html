@@ -1,108 +1,52 @@
-<div th:fragment="body">
-    <h1 th:text="${c.role('MENTOR')?'Студентски предлози':'Мои барања'}">
-    </h1>
-    <div class="line" th:if="${c.role('STUDENT')}">
-        <a class="outline" href="/student/requests">Сите</a>
-        <a class="outline" href="/student/requests?status=drafts">Нацрти</a>
-        <a class="outline" href="/student/requests?status=active">Во тек</a>
-        <a class="outline" href="/student/requests?status=ACTIVE">Првична согласност</a>
-        <a class="outline" href="/student/requests?status=processed">Завршени</a>
-        <a class="primary" href="/thesis-builder">Нов предлог</a>
-    </div>
-    <section
-            th:if="${c.role('STUDENT') and (param.status==null or param.status[0]=='' or param.status[0]=='drafts') and !saved.empty}">
-        <h2>Нацрти</h2>
-        <article class="box rowitem" th:each="d:${saved}" th:with="url=|/thesis-builder/${d.id}|">
-            <div><small>Нацрт · [[${#temporals.format(d.updated,'dd.MM.yyyy HH:mm')}]]</small>
-                <h3 th:text="${d.name()}"></h3>
-                <small th:each="mentor:${c.directory()}" th:if="${mentor.id.toString()==d.answers.get('mentor')}"
-                       th:text="${c.users.get(mentor.id).name()}"></small></div>
-            <div class="line">
-                <a th:href="${url}">Уреди</a><a th:href="|${url}/pdf|">Преземи PDF</a>
-                <form method="post" th:action="@{${url}}">
-                    <input type="hidden" name="n" th:value="${d.step}">
-                    <input type="hidden" name="revision" th:value="${d.revision}">
-                    <button name="op" value="delete" data-confirm="Дали сакаш да го избришеш нацртот?">Избриши</button>
-                </form>
-            </div>
-        </article>
-    </section>
-    <form class="box filters" th:unless="${param.status!=null and param.status[0]=='drafts'}">
-        <div th:replace="~{parts::search}"></div>
-        <label th:replace="~{parts::area}"></label>
-        <label>Статус<select name="status">
-            <option value="">Сите</option>
-            <option th:each="state:${ {'SUBMITTED','UNDER_REVIEW','REVISION_REQUESTED'} }" th:value="${state}"
-                    th:text="${labels.get(state)}"
-                    th:selected="${param.status!=null and param.status[0]==state}"></option>
-            <option value="active" th:selected="${param.status!=null and param.status[0]=='active'}">Во тек</option>
-            <option value="ACTIVE"
-                    th:selected="${param.status!=null and (param.status[0]=='ACTIVE' or param.status[0]=='ACCEPTED')}">
-                Активна согласност
-            </option>
-            <option value="COMPLETED" th:selected="${param.status!=null and param.status[0]=='COMPLETED'}">Завршена
-                согласност
-            </option>
-            <option value="CANCELLED" th:selected="${param.status!=null and param.status[0]=='CANCELLED'}">Откажана
-                согласност
-            </option>
-            <option value="REJECTED" th:selected="${param.status!=null and param.status[0]=='REJECTED'}">Одбиени
-            </option>
-            <option value="WITHDRAWN" th:selected="${param.status!=null and param.status[0]=='WITHDRAWN'}">Повлечени
-            </option>
-            <option value="CLOSED" th:selected="${param.status!=null and param.status[0]=='CLOSED'}">Затворени</option>
-            <option value="processed" th:selected="${param.status!=null and param.status[0]=='processed'}">Обработени
-            </option>
-        </select>
-        </label>
-        <label>Вид<select name="kind">
-            <option value="">Сите</option>
-            <option value="TOPIC_APPLICATION" th:selected="${param.kind!=null and param.kind[0]=='TOPIC_APPLICATION'}">
-                Апликација за тема
-            </option>
-            <option value="CUSTOM_PROPOSAL" th:selected="${param.kind!=null and param.kind[0]=='CUSTOM_PROPOSAL'}">
-                Сопствен предлог
-            </option>
-        </select>
-        </label>
-        <button class="primary">Примени филтри</button>
-        <a th:href="${path}">Исчисти филтри</a>
+<div th:fragment="body" th:with="student=${c.role('STUDENT')},state=${param.status==null?'':param.status[0]}" th:class="${student?'public studio':''}"><div class="wrap">
+    <div class="hd" th:classappend="${student?'pagehead':''}"><div><h1 th:text="${student?'Мои барања':'Студентски предлози'}"></h1>
+        <p th:text="${student?'Нацртите ги гледаш само ти. Поднесените предлози ги гледа и избраниот ментор.':'Академската одлука ја носиш само ти, не администраторот.'}"></p></div>
+        <a class="btn primary" th:if="${student}" href="/thesis-builder">Нов предлог</a></div>
+    <nav class="tabs" aria-label="Состојба на барањата">
+        <a th:href="${path}" th:attr="aria-current=${state==''?'true':null}">Сите</a>
+        <a th:if="${student}" th:href="@{${path}(status='drafts')}" th:attr="aria-current=${state=='drafts'?'true':null}">Нацрти</a>
+        <a th:unless="${student}" th:href="@{${path}(status='waiting')}" th:attr="aria-current=${state=='waiting'?'true':null}">Чекаат одлука</a>
+        <a th:href="@{${path}(status='active')}" th:attr="aria-current=${state=='active'?'true':null}">Во тек</a>
+        <a th:href="@{${path}(status='ACTIVE')}" th:attr="aria-current=${state=='ACTIVE' or state=='ACCEPTED'?'true':null}">Првична согласност</a>
+        <a th:href="@{${path}(status='processed')}" th:attr="aria-current=${state=='processed'?'true':null}">Завршени</a>
+    </nav>
+    <section th:if="${student and (state=='' or state=='drafts') and !saved.empty}" class="resline-block"><h2>Нацрти</h2>
+        <div class="box rows">
+            <article th:each="d:${saved}" th:with="url=|/thesis-builder/${d.id}|">
+                <div><h3><a th:href="${url}" th:text="${d.name()}"></a></h3><small>Зачуван [[${#temporals.format(d.updated,'dd.MM.yyyy HH:mm')}]]<th:block th:each="mentor:${c.directory()}"
+                    th:if="${mentor.id.toString()==d.answers.get('mentor')}">, [[${c.users.get(mentor.id).name()}]]</th:block></small></div>
+                <div class="acts"><a class="btn soft small" th:href="${url}" th:aria-label="|Уреди: ${d.name()}|">Уреди</a><a class="btn text small" th:href="|${url}/pdf|">Преземи PDF</a>
+                    <form method="post" th:action="@{${url}}"><input type="hidden" name="n" th:value="${d.step}"><input type="hidden" name="revision" th:value="${d.revision}">
+                        <button class="btn text danger small" name="op" value="delete" data-confirm="Нацртот ќе биде избришан и не може да се врати.">Избриши</button></form></div>
+            </article>
+        </div></section>
+    <form class="filters resline-block" role="search" th:unless="${state=='drafts'}">
+        <div class="bar">
+            <label>Пребарување<input name="q" type="search" autocomplete="off" th:value="${param.q}" th:placeholder="${student?'Наслов или ментор…':'Наслов или студент…'}"></label>
+            <label>Академска област<select name="area"><option value="">Сите области</option>
+                <option th:each="a:${c.options()}" th:value="${a.id}" th:text="${a.name}" th:selected="${param.area!=null and param.area[0]==a.id.toString()}"></option></select></label>
+            <label>Статус<select name="status"><option value="">Сите</option>
+                <option th:each="o:${ {'waiting:Чекаат одлука','active:Во тек','SUBMITTED:Поднесени','UNDER_REVIEW:Во разгледување','REVISION_REQUESTED:За корекција','ACTIVE:Активна согласност','COMPLETED:Завршена согласност','CANCELLED:Откажана согласност','REJECTED:Одбиени','WITHDRAWN:Повлечени','CLOSED:Затворени','processed:Завршени'} }"
+                    th:with="v=${#strings.substringBefore(o,':')}" th:value="${v}" th:text="${#strings.substringAfter(o,':')}" th:selected="${state==v or state=='ACCEPTED' and v=='ACTIVE'}"></option></select></label>
+            <label>Вид<select name="kind"><option value="">Сите</option>
+                <option th:each="k:${ {'TOPIC_APPLICATION','CUSTOM_PROPOSAL'} }" th:value="${k}" th:text="${labels[k]}" th:selected="${param.kind!=null and param.kind[0]==k}"></option></select></label>
+            <button class="btn primary">Примени филтри</button>
+        </div>
+        <p class="resline" th:if="${!#strings.isEmpty(param.q) or !#strings.isEmpty(param.area) or !#strings.isEmpty(param.kind) or state!=''}"><a th:href="${path}">Исчисти филтри</a></p>
     </form>
-    <p th:if="${inbox.empty and (saved==null or saved.empty or param.status!=null and param.status[0]!='drafts')}">Нема
-        барања за приказ.</p>
-    <article class="box rowitem" th:each="r:${inbox}">
-        <div>
-            <div class="request-tags">
-
-    <span class="request-tag request-tag-kind"
-          th:text="${labels[r.kind]}">
-    </span>
-
-                <span class="request-tag request-tag-demo"
-                      th:if="${c.mentors[r.mentorId].sample}">
-        Демо
-    </span>
-
-                <span class="request-tag request-tag-version"
-                      th:text="${'Поднесена верзија ' + (versions==null?'—':(versions.get(r.id)?:1))}">
-    </span>
-
-                <span class="request-tag request-tag-date"
-                      th:text="${#temporals.format(r.submittedAt,'dd.MM.yyyy')}">
-    </span>
-
-            </div>
-            <h3>[[${c.title(r)}]]</h3><span th:if="${c.role('STUDENT')}"
-                                            th:text="${c.users[c.canonical(r.mentorId)].name()}"></span>
-            <span th:if="${c.role('MENTOR')}">[[${c.users[r.studentId].name()}]] · [[${c.students[r.studentId].studentIndex}]] · [[${c.students[r.studentId].program}]]</span>
-        </div>
-        <div class="line"><span th:replace="~{parts::badge(${r.displayStatus()})}"></span><a
-                th:href="|${c.base()}/requests/${r.id}|" th:text="${c.role('MENTOR')?'Разгледај':'Детали'}"></a>
-            <form th:if="${c.role('STUDENT') and r.inProgress()}" method="post" th:action="@{${path}}">
-                <input type="hidden" name="key" th:value="${r.id}">
-                <input type="hidden" name="reviewRevision" th:value="${r.reviewRevision}">
-                <button name="action" value="withdraw" data-confirm="true" class="primary">Повлечи барање</button>
-            </form>
-        </div>
-    </article>
-</div>
+    <div class="empty" th:if="${inbox.empty and (saved==null or saved.empty or state!='' and state!='drafts')}"><svg th:replace="~{parts::icon('doc','l')}"></svg>
+        <h2>Нема барања за приказ</h2><p th:text="${student?'Поднесените предлози и одлуките ќе се појават тука.':'Кога студент ќе поднесе предлог, ќе се појави тука.'}"></p>
+        <div class="line" th:if="${student}"><a class="btn outline" href="/topics">Разгледај теми</a></div></div>
+    <h2 th:if="${student and !inbox.empty}">Поднесени</h2>
+    <div class="box rows" th:if="${!inbox.empty}">
+        <article th:each="r:${inbox}">
+            <div><h3><a th:href="|${c.base()}/requests/${r.id}|" th:text="${c.title(r)}"></a></h3>
+                <small>[[${student?c.users[c.canonical(r.mentorId)].name():c.users[r.studentId].name()+', '+c.students[r.studentId].studentIndex+', '+c.students[r.studentId].program}]]</small>
+                <small>[[${labels[r.kind]}]], <span class="request-tag-version" th:text="${'поднесена верзија ' + (versions==null?'—':(versions.get(r.id)?:1))}"></span>, [[${#temporals.format(r.submittedAt,'dd.MM.yyyy')}]]<th:block th:if="${c.mentors[r.mentorId].sample}">, демо</th:block></small></div>
+            <div class="acts"><span th:replace="~{parts::badge(${r.displayStatus()})}"></span>
+                <a class="btn soft small" th:href="|${c.base()}/requests/${r.id}|" th:aria-label="|${student?'Детали':'Разгледај'}: ${c.title(r)}|" th:text="${student?'Детали':'Разгледај'}"></a>
+                <form th:if="${student and r.inProgress()}" method="post" th:action="@{${path}}"><th:block th:insert="~{parts::keys(${r})}"></th:block>
+                    <button name="action" value="withdraw" data-confirm="Барањето ќе биде повлечено и менторот нема да може да одлучува за него." class="btn text danger small">Повлечи барање</button></form></div>
+        </article>
+    </div>
+</div></div>

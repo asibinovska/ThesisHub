@@ -1,16 +1,14 @@
-<div th:fragment="body">
-    <div class="line"><a href="/mentor/agreements">Сите</a><a href="?status=ACTIVE">Активни</a><a
-            href="?status=COMPLETED">Завршени</a><a href="?status=CANCELLED">Откажани</a></div>
-    <h1>Првични согласности</h1>
-    <p>Интерна евиденција без влијание врз официјалната постапка на ФИНКИ.</p>
-    <p th:if="${inbox.empty}">Нема првични согласности.</p>
-    <article class="box" th:each="r:${inbox}"><span th:if="${c.role('STUDENT')}"
-                                                    th:text="${c.users[c.canonical(r.mentorId)].name()}"></span>
-        <span th:if="${c.role('MENTOR')}">[[${c.users[r.studentId].name()}]] · [[${c.students[r.studentId].studentIndex}]] · [[${c.students[r.studentId].program}]]</span>
-        <h3><a th:href="|${c.base()}/requests/${r.id}|">[[${c.title(r)}]]</a>
-        </h3>
-        <div class="line">[[${#temporals.format(r.decided,'dd.MM.yyyy')}]]<span
-                th:replace="~{parts::badge(${r.agreement})}"></span>
-        </div>
-    </article>
+<div th:fragment="body" th:with="state=${param.status==null?'':param.status[0]}">
+    <div class="hd"><div><h1>Првични согласности</h1><p>Интерна евиденција без влијание врз официјалната постапка на ФИНКИ.</p></div></div>
+    <section class="box"><h2 class="visually-hidden">Список на согласности</h2>
+        <nav class="tabs" aria-label="Состојба на согласностите"><a th:each="o:${ {':Сите','ACTIVE:Активни','COMPLETED:Завршени','CANCELLED:Откажани'} }" th:with="v=${#strings.substringBefore(o,':')}"
+            th:href="${v==''?path:path+'?status='+v}" th:attr="aria-current=${state==v?'true':null}" th:text="${#strings.substringAfter(o,':')}"></a></nav>
+        <p class="nores" th:if="${inbox.empty}">Нема првични согласности.</p>
+        <table class="tbl" th:if="${!inbox.empty}"><caption class="visually-hidden">Првични согласности</caption>
+            <thead><tr><th scope="col">Тема</th><th scope="col">Студент</th><th scope="col">Прифатена</th><th scope="col">Потврди</th><th scope="col">Состојба</th></tr></thead>
+            <tbody><tr th:each="r:${inbox}"><td><a class="ttl" th:href="|${c.base()}/requests/${r.id}|" th:text="${c.title(r)}"></a></td>
+                <td data-l="Студент">[[${c.users[r.studentId].name()}]]<small class="note">[[${c.students[r.studentId].studentIndex}]], [[${c.students[r.studentId].program}]]</small></td>
+                <td class="num" data-l="Прифатена" th:text="${#temporals.format(r.decided,'dd.MM.yyyy')}"></td>
+                <td data-l="Потврди">студент: [[${r.studentConfirmedAt!=null?'да':'не'}]], ментор: [[${r.mentorConfirmedAt!=null?'да':'не'}]]</td>
+                <td><span th:replace="~{parts::badge(${r.agreement})}"></span></td></tr></tbody></table></section>
 </div>

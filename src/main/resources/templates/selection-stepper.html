@@ -1,14 +1,11 @@
 <ol th:fragment="steps(active, topicDone, mentorDone, preparationDone, reviewDone)"
     class="selection-steps" role="list" aria-label="Чекори за подготовка на предлог"
     th:with="titles=${ {'Избор на тема','Избор на ментор','Подготовка на предлог','Финален преглед'} },
-             completedSteps=${ {topicDone,mentorDone,preparationDone,reviewDone} }">
+        completedSteps=${ {topicDone,mentorDone,preparationDone,reviewDone} }">
     <li th:each="title, step : ${titles}"
         th:with="current=${active==step.count},done=${completedSteps[step.index] and !current}"
-        th:classappend="${current?'current':(done?'completed':'')}" th:attr="aria-current=${current?'step':null}">
+        th:classappend="${done?'completed':''}" th:attr="aria-current=${current?'step':null}">
         <span class="step-number" aria-hidden="true" th:text="${done?'✓':'0'+step.count}"></span>
-        <span>
-      <span th:text="${title}"></span>
-      <span class="visually-hidden" th:if="${done}"> · Завршен чекор</span>
-    </span>
+        <span>[[${title}]]<span class="visually-hidden" th:if="${done}">, завршен чекор</span></span>
     </li>
 </ol>

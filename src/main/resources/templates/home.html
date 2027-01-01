@@ -1,64 +1,117 @@
-<div th:fragment="body">
+<div th:fragment="body" class="public home">
     <section class="hero">
-        <div>
-            <h1>Пронајди ја вистинската тема за твојата дипломска работа</h1>
-            <p>Истражи идеи, запознај ги академските интереси на професорите и откриј кои теми одговараат на твоите
-                знаења.</p>
-            <div class="line"><a class="primary" href="/topics">Истражи дипломски теми</a><a class="outline"
-                                                                                             href="/mentors">Пронајди
-                ментор</a><a class="outline" href="/thesis-builder">Подготви своја идеја</a></div>
+        <div class="wrap">
+            <div>
+                <h1>Најди тема и ментор за твојата дипломска</h1>
+                <p class="lead">Разгледај теми, запознај ги професорите и подготви предлог пред официјалната пријава на факултетот.</p>
+                <div class="line"><a class="btn primary big" href="/topics">Разгледај теми</a><a class="btn outline big"
+                    th:if="${c.me==null or c.role('STUDENT')}" href="/thesis-builder">Имам своја идеја</a></div>
+            </div>
+            <div th:if="${!latest.empty}">
+                <div th:replace="~{parts::book(${latest[0].title},${c.role('STUDENT')?c.me.name():'Твоето име'},'')}"></div>
+                <div class="turner">
+                    <button type="button" class="iconbtn" data-turn="-1" aria-label="Претходен наслов"><svg th:replace="~{parts::icon('chevron','')}"></svg></button>
+                    <a th:href="|/topics/${latest[0].id}|">Отвори ја темата</a>
+                    <button type="button" class="iconbtn" data-turn="1" aria-label="Следен наслов"><svg th:replace="~{parts::icon('chevron','')}"></svg></button>
+                    <span class="visually-hidden" aria-live="polite"></span>
+                    <span hidden th:each="t:${latest}" th:attr="data-book=${t.title},data-href=|/topics/${t.id}|"></span>
+                </div>
+            </div>
         </div>
-        <img src="/study.svg" alt="">
     </section>
-    <section class="grid two paths" th:if="${c.me==null or c.role('STUDENT')}">
-        <a class="box" href="/thesis-match"><img src="/discover.svg" alt="">
-            <h2>Thesis Match</h2>
-            <p>Откриј која тема ти одговара.</p></a>
-        <a class="box" href="/thesis-builder"><img src="/proposal.svg" alt="">
-            <h2>Thesis Builder</h2>
-            <p>Претвори ја твојата идеја во предлог за дипломска работа.</p></a>
-    </section>
-    <form class="box filters quick" action="/topics">
-        <label>Клучен збор<input type="search" name="q" placeholder="Пребарај дипломска тема…">
-        </label>
 
-        <button class="primary">Пребарај</button>
-    </form>
-    <div class="stats">
-        <div><b>[[${c.origins('IDEA')}]]</b> Илустративни идеи</div>
-        <div><b>[[${c.professors().size()}]]</b> Академски профили</div>
-        <div><b>[[${c.topicAreas().size()}]]</b> Области со теми</div>
-    </div>
-    <div class="line">
-        <h2>Идеи и дипломски теми</h2><a href="/topics">Погледни ги сите теми →</a>
-    </div>
-    <div class="grid">
-        <th:block th:each="t:${latest}">
-            <article th:replace="~{parts::card(${t})}">
-            </article>
-        </th:block>
-    </div>
-    <h2>Истражи според твоите интереси</h2>
-    <div class="grid areas"><a class="box" th:each="a:${c.topicAreas()}" th:href="|/topics?area=${a.id}|"><img
-            src="/cap.svg" alt=""> [[${a.name}]] <b>[[${c.publicCount(a.id)}]]</b></a>
-    </div>
-    <section th:if="${!subjects.empty}">
-        <h3>Поврзани предмети</h3>
-        <div class="grid areas"><a class="box" th:each="subject:${subjects}"
-                                   th:href="@{/topics(subject=${subject.code()})}"><img src="/book.svg" alt="">
-            [[${subject.name()}]] <b>[[${subject.count()}]]</b></a></div>
+    <section class="band" th:if="${c.me==null or c.role('STUDENT')}">
+        <div class="wrap match">
+            <form class="panel" method="post" th:action="@{/thesis-match}">
+                <h2>Каква дипломска бараш?</h2>
+                <div class="say">
+                    <span class="w">Ме интересира</span>
+                    <label><span>Академска област</span><select name="area" aria-label="Академска област">
+                        <option th:each="a:${c.topicAreas()}" th:value="${a.id}" th:text="${a.name}"></option>
+                    </select></label><span class="w">, сакам да користам</span>
+                    <label><span>Технологија</span><select name="tech" aria-label="Технологија">
+                        <option value="">уште не знам што</option>
+                        <option th:each="tech:${c.topicTags()}" th:if="${techNames.contains(tech)}" th:value="${tech}" th:text="${tech}"></option>
+                    </select></label>
+                    <span class="w">и да изработам</span>
+                    <label><span>Тип на тема</span><select name="kind" aria-label="Тип на тема">
+                        <option value="PRACTICAL">практична</option>
+                        <option value="RESEARCH">истражувачка</option>
+                        <option value="THEORETICAL">теоретска</option>
+                        <option value="MIXED">комбинирана</option>
+                        <option value="ANY">каква било</option>
+                    </select></label>
+                    <span class="w">дипломска на</span>
+                    <label><span>Ниво</span><select name="level" aria-label="Ниво">
+                        <option value="BEGINNER">почетно</option>
+                        <option value="INTERMEDIATE" selected>средно</option>
+                        <option value="ADVANCED">напредно</option>
+                        <option value="ANY">кое било</option>
+                    </select></label>
+                    <span class="w">ниво, за</span>
+                    <label><span>Време</span><select name="time" aria-label="Време">
+                        <option value="2">најмногу 2 месеци</option>
+                        <option value="4">најмногу 4 месеци</option>
+                        <option value="6" selected>најмногу 6 месеци</option>
+                        <option value="FLEX">повеќе од 6 месеци</option>
+                        <option value="ANY">колку што треба</option>
+                    </select></label><span class="w">.</span>
+                </div>
+                <div class="actions"><button class="btn primary">Прикажи препораки</button><a class="btn text" href="/thesis-match">Одговори подетално</a></div>
+            </form>
+            <aside>
+                <h2>Како се бодува</h2>
+                <p class="note">Збир на поени според правила што можеш да ги провериш кај секоја препорака.</p>
+                <ul class="weights" th:insert="~{::weights}"></ul>
+            </aside>
+        </div>
     </section>
-    <h2>Како функционира ThesisHub?</h2>
-    <ol class="route">
-        <li><img src="/discover.svg" alt="">
-            <h3>Истражи теми и ментори</h3>
-            <p>Спореди ги предзнаењата и целите на најмногу три теми.</p></li>
-        <li><img src="/proposal.svg" alt="">
-            <h3>Откриј соодветна тема или предложи сопствена</h3>
-            <p>Опиши што сакаш да истражиш и преземи структуриран PDF.</p></li>
-        <li><img src="/agree.svg" alt="">
-            <h3>Подготви предлог и контактирај потенцијален ментор</h3>
-            <p>Овластен ментор може да го разгледа предлогот. За јавен профил користи го официјалниот контакт.</p></li>
-    </ol>
+
+    <section class="wrap sec">
+        <div class="sec-head">
+            <div><h2>Теми по академска област</h2>
+                <p>Отворените теми имаат ментор што прима апликации. Илустративните идеи се почетна точка за твој предлог.</p></div>
+            <a href="/topics">Сите [[${c.published().size()}]] теми</a>
+        </div>
+        <div class="explore">
+            <div class="arealist" role="navigation" aria-label="Академски области">
+                <a th:each="a:${c.topicAreas()}" th:href="|/topics?area=${a.id}|">[[${a.name}]] <span th:text="${c.publicCount(a.id)}"></span></a>
+            </div>
+            <div class="cards two">
+                <th:block th:each="t:${latest}"><article th:replace="~{parts::card(${t})}"></article></th:block>
+            </div>
+        </div>
+        <div class="resline" th:if="${!subjects.empty}"><h3>Според предмет</h3>
+            <div class="chips"><a th:each="subject:${subjects}" th:href="@{/topics(subject=${subject.code()})}">[[${subject.name()}]] <span class="note" th:text="${subject.count()}"></span></a></div></div>
+    </section>
+
+    <section class="wrap sec">
+        <div class="sec-head">
+            <div><h2>Запознај ги менторите</h2>
+                <p>Јавни академски профили со документиран извор. Достапноста се договара директно со професорот.</p></div>
+            <a href="/mentors">Сите [[${c.professors().size()}]] профили</a>
+        </div>
+        <div class="people">
+            <th:block th:each="m,i:${c.professors()}" th:if="${i.index<4}"><article th:replace="~{parts::mentor(${m})}"></article></th:block>
+        </div>
+    </section>
+
+    <section class="wrap sec">
+        <div class="sec-head"><h2>Од идеја до пријава</h2></div>
+        <ol class="route" th:insert="~{::route}"></ol>
+    </section>
     <div th:replace="~{parts::compare}"></div>
+
+    <th:block th:if="${false}">
+        <th:block th:fragment="weights">
+            <li th:each="w:${ {'Област:35','Технологии:25','Тип на тема:20','Време:10','Ниво:10'} }" th:with="p=${#strings.arraySplit(w,':')}">
+                <span th:text="${p[0]}"></span><meter min="0" max="35" th:value="${p[1]}" aria-hidden="true"></meter><b th:text="${p[1]}"></b></li>
+        </th:block>
+        <th:block th:fragment="route">
+            <li><h3>Избери тема</h3><p>Од каталогот, со Thesis Match или твоја идеја.</p></li>
+            <li><h3>Најди ментор</h3><p>Спореди области, интереси и предмети.</p></li>
+            <li><h3>Договори предлог</h3><p>Менторот го разгледува и бара измени ако треба. За јавен профил користи го официјалниот контакт.</p></li>
+            <li class="off"><h3>Пријави на факултетот</h3><p>Официјалната пријава е надвор од ThesisHub, според постапката на ФИНКИ.</p></li>
+        </th:block>
+    </th:block>
 </div>

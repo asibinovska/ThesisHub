@@ -1,165 +1,247 @@
-const menu = document.querySelector('.mobile');
-menu.onclick = () => menu.setAttribute('aria-expanded', document.querySelector('nav').classList.toggle('open'));
-document.querySelectorAll('nav a,.menu a').forEach(link => {
-    if (link.pathname === location.pathname) {
-        link.classList.add('here');
-        link.setAttribute('aria-current', 'page');
+/* ThesisHub: помошни функции. Без JavaScript формите, филтрите и листите работат преку обични барања. */
+const one = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+/* ---------- навигација ---------- */
+const menu = one('.mobile');
+function toggleMenu(open) {
+    one('#' + menu.getAttribute('aria-controls')).classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', open);
+}
+if (menu) menu.onclick = () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true');
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const account = one('.who[open]');
+    if (account) {
+        account.open = false;
+        one('summary', account).focus();
+    } else if (menu?.getAttribute('aria-expanded') === 'true') {
+        toggleMenu(false);
+        menu.focus();
     }
 });
-document.querySelectorAll('.showPass').forEach(button => {
+document.addEventListener('click', event => {
+    const account = one('.who[open]');
+    if (account && !account.contains(event.target)) account.open = false;
+});
+// Најдолгата адреса што се совпаѓа е тековната: /topics/5 припаѓа на „Дипломски теми“.
+const here = all('.nav a,.rail a')
+    .filter(link => link.pathname === location.pathname || link.pathname !== '/' && location.pathname.startsWith(link.pathname + '/'))
+    .sort((a, b) => b.pathname.length - a.pathname.length)[0];
+here?.setAttribute('aria-current', 'page');
+
+/* ---------- полиња ---------- */
+all('.showPass').forEach(button => {
     button.onclick = () => {
         const show = button.textContent.startsWith('Прикажи');
-        button.form.querySelectorAll('[name=password],[name=confirm],[name=current]').forEach(input => input.type = show ? 'text' : 'password');
+        all('[name=password],[name=confirm],[name=current]', button.form).forEach(input => input.type = show ? 'text' : 'password');
         button.textContent = show ? 'Сокриј лозинка' : 'Прикажи лозинка';
     };
 });
-document.querySelectorAll('input,textarea,select').forEach(input => {
-    input.oninvalid = () => input.setCustomValidity(input.validity.valueMissing ? 'Пополнете го ова поле.' :
-        input.type === 'email' ? 'Внесете валидна електронска адреса.' :
-            input.type === 'password' ? 'Внесете најмалку 8 знаци.' : 'Проверете го форматот на внесената вредност.');
-    input.oninput = () => input.setCustomValidity('');
+all('input,textarea,select').forEach(input => {
+    input.addEventListener('invalid', () => input.setCustomValidity(input.validity.valueMissing ? 'Пополни го ова поле.' :
+        input.type === 'email' ? 'Внеси валидна електронска адреса.' :
+            input.type === 'password' ? 'Внеси најмалку 8 знаци.' : 'Провери го форматот на внесената вредност.'));
+    input.addEventListener('input', () => input.setCustomValidity(''));
 });
-/* Universal ThesisHub confirmation dialog */
 
-const confirmDialog = document.getElementById('th-confirm');
-const confirmMessage = document.getElementById('th-confirm-message');
-
-let pendingConfirmation = null;
-let approvedButton = null;
-
+/* ---------- потврда пред ризично дејство (data-confirm) ---------- */
+const confirmDialog = one('#th-confirm');
+let pending = null;
+let approved = null;
 document.addEventListener('submit', event => {
-
     const button = event.submitter;
-
-    if (
-        event.defaultPrevented ||
-        !button?.hasAttribute('data-confirm') ||
-        button === approvedButton
-    ) {
-        return;
-    }
-
-    const raw = button.dataset.confirm.trim();
-
-    const message = ['true', 'yes', ''].includes(raw)
-        ? 'Потврди ја операцијата „' + button.textContent.trim() + '“.'
-        : raw;
-
-    // Fallback for browsers without dialog support.
-    if (
-        !confirmDialog ||
-        !confirmMessage ||
-        typeof confirmDialog.showModal !== 'function' ||
-        typeof event.target.requestSubmit !== 'function'
-    ) {
-        if (!window.confirm(message)) {
-            event.preventDefault();
-        }
-
-        return;
-    }
-
+    if (event.defaultPrevented || !button?.hasAttribute('data-confirm') || button === approved) return;
     event.preventDefault();
-
-    if (pendingConfirmation) {
-        return;
-    }
-
-    pendingConfirmation = {
-        form: event.target,
-        button: button
-    };
-
-    confirmMessage.textContent = message;
-
+    if (pending) return;
+    pending = {form: event.target, button};
+    const text = button.dataset.confirm.trim();
+    one('#th-confirm-message').textContent = ['true', ''].includes(text) ? 'Дејство: „' + button.textContent.trim() + '“.' : text;
     confirmDialog.returnValue = '';
     confirmDialog.showModal();
-
 });
-
 confirmDialog?.addEventListener('close', () => {
-
-    const pending = pendingConfirmation;
-
-    pendingConfirmation = null;
-
-    if (!pending) {
-        return;
-    }
-
-    if (confirmDialog.returnValue !== 'confirm') {
-        pending.button.focus({ preventScroll: true });
-        return;
-    }
-
-    const { form, button } = pending;
-
-    if (
-        !form.isConnected ||
-        button.form !== form ||
-        button.disabled
-    ) {
-        return;
-    }
-
-    approvedButton = button;
-
+    const {form, button} = pending ?? {};
+    pending = null;
+    if (!button) return;
+    if (confirmDialog.returnValue !== 'confirm') return button.focus({preventScroll: true});
+    approved = button;
     try {
         form.requestSubmit(button);
     } finally {
-        approvedButton = null;
+        approved = null;
     }
-
 });
-const bar = document.querySelector('#compare');
-const boxes = document.querySelectorAll('.pick');
 
-function selection() {
-    if (location.pathname === '/topics/compare')
-        return Array.from(document.querySelectorAll('[data-selected-topic]'), x => x.dataset.selectedTopic);
+/* ---------- книгата на почетната ---------- */
+const turner = one('.turner');
+if (turner) {
+    const stage = one('.stage'), link = one('a', turner), titles = all('[data-book]');
+    let index = 0;
+    turner.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        index = (index + Number(button.dataset.turn) + titles.length) % titles.length;
+        const {book, href} = titles[index].dataset;
+        stage.classList.add('swap');
+        setTimeout(() => {
+            const title = one('.b-title', stage);
+            title.className = 'b-title ' + (book.length > 90 ? 'xl' : book.length > 52 ? 'l' : book.length > 30 ? 'm' : '');
+            title.textContent = one('.b-spine span', stage).textContent = book;
+            stage.setAttribute('aria-label', 'Укоричена дипломска работа: ' + book);
+            stage.classList.remove('swap');
+        }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 200);
+        link.href = href;
+        one('[aria-live]', turner).textContent = book;
+    });
+}
+
+/* ---------- споредба на најмногу три теми ---------- */
+const bar = one('#compare');
+const boxes = all('.pick');
+const removeButtons = all('[data-remove]');
+function storedTopics() {
+    if (location.pathname === '/topics/compare') return all('[data-selected-topic]').map(x => x.dataset.selectedTopic);
     try {
         const stored = JSON.parse(sessionStorage.getItem('topics') || '[]');
-        return Array.isArray(stored) ? [...new Set(stored.filter(x => typeof x === 'string' && /^[1-9][0-9]{0,17}$/.test(x)))].slice(0, 3) : [];
+        return Array.isArray(stored) ? [...new Set(stored.filter(x => /^[1-9][0-9]{0,17}$/.test(x)))].slice(0, 3) : [];
     } catch {
         return [];
     }
 }
-
-let ids = selection();
-
-function update() {
+let ids = storedTopics();
+function showSelection(text) {
     try {
         sessionStorage.setItem('topics', JSON.stringify(ids));
-    } catch { /* storage disabled */
+    } catch { /* прелистувачот не дозволува зачувување */
     }
     boxes.forEach(box => box.checked = ids.includes(box.value));
     if (!bar) return;
     bar.hidden = !ids.length;
-    bar.querySelector('strong').textContent = 'Избрани теми: ' + ids.length;
-    const compare = bar.querySelector('a');
-    compare.hidden = ids.length < 2;
-    compare.href = '/topics/compare?ids=' + ids.join(',');
+    one('strong', bar).textContent = text || (ids.length === 1 ? 'Избери уште една тема' : 'Избрани теми: ' + ids.length);
+    const link = one('a', bar);
+    link.hidden = ids.length < 2;
+    link.href = '/topics/compare?ids=' + ids.join(',');
 }
-
 boxes.forEach(box => box.onchange = () => {
+    const full = box.checked && ids.length === 3;
     ids = ids.filter(id => id !== box.value);
-    if (box.checked && ids.length < 3) ids.push(box.value);
-    else if (box.checked) alert('Може да споредиш најмногу три теми.');
-    update();
+    if (box.checked && !full) ids.push(box.value);
+    showSelection(full && 'Може да споредиш најмногу три теми');
 });
-if (bar) bar.querySelector('button').onclick = () => {
+if (bar) one('button', bar).onclick = () => {
     ids = [];
-    update();
+    showSelection();
 };
-const remove = [...document.querySelectorAll('[data-remove]')];
-if (remove.length) ids = remove.map(b => b.dataset.remove);
-remove.forEach(button => button.onclick = () => {
+removeButtons.forEach(button => button.onclick = () => {
     ids = ids.filter(id => id !== button.dataset.remove);
-    update();
+    showSelection();
     location.href = '/topics/compare?ids=' + ids.join(',');
 });
-update();
-window.onpageshow = () => {
-    ids = selection();
-    update();
-};
+window.addEventListener('pageshow', () => {
+    ids = storedTopics();
+    showSelection();
+});
+
+/* ---------- избор на технологии ---------- */
+for (const box of all('.tools')) {
+    const search = one('[data-search]', box), none = one('[name=none]', box), options = all('[name=tech]', box);
+    const refresh = event => {
+        if (event?.target === none && none?.checked) options.forEach(x => x.checked = false);
+        if (event?.target.name === 'tech' && none) none.checked = false;
+        const query = search.value.trim().toLowerCase();
+        options.forEach(x => x.parentNode.hidden = !x.checked && !x.value.toLowerCase().includes(query));
+        all('.toolgroup', box).forEach(group => group.hidden = !one('label:not([hidden])', group));
+        one('[data-count]', box).textContent = 'Избрани: ' + options.filter(x => x.checked).length;
+    };
+    box.addEventListener('input', refresh);
+    refresh();
+}
+
+/* ---------- Thesis Match: едно прашање по чекор ---------- */
+const match = one('#match');
+if (match) {
+    const steps = all('section', match), error = one('[role=alert]', match), next = one('#next'), previous = one('#prev');
+    let step = 0;
+    const show = index => {
+        step = index;
+        error.textContent = '';
+        steps.forEach((section, i) => section.hidden = i !== step);
+        one('#counter').textContent = step === 5 ? 'Преглед' : 'Чекор ' + (step + 1) + ' од 5';
+        one('progress', match).value = Math.min(5, step + 1);
+        previous.hidden = !step;
+        next.hidden = step === 5;
+        one('#finish').hidden = step !== 5;
+        if (step === 5) one('#answers').replaceChildren(...steps.slice(0, 5).map((section, i) => {
+            const row = document.createElement('div'), edit = document.createElement('button');
+            row.className = 'answer';
+            row.append(all(':checked', section).map(x => (one('b', x.parentNode) || x.parentNode).textContent.trim()).join(', '), edit);
+            edit.type = 'button';
+            edit.className = 'btn outline small';
+            edit.textContent = 'Измени';
+            edit.setAttribute('aria-label', 'Измени: ' + one('h2', section).textContent);
+            edit.onclick = () => show(i);
+            return row;
+        }));
+        if (step || window.scrollY > 200) match.scrollIntoView({block: 'start'});
+    };
+    next.onclick = () => {
+        const count = all(':checked', steps[step]).length;
+        if (!count || !step && count > 3) {
+            error.textContent = step ? 'Избери одговор за да продолжиш.' : 'Избери од една до три области.';
+            return;
+        }
+        show(step + 1);
+    };
+    previous.onclick = () => show(step - 1);
+    match.onsubmit = event => {
+        if (step === 5) return;
+        event.preventDefault();
+        next.click();
+    };
+    show(0);
+}
+
+/* ---------- Thesis Builder: филтер на ментори во чекор 2 ---------- */
+const mentorSearch = one('#mentorSearch');
+mentorSearch?.addEventListener('input', () => {
+    const query = mentorSearch.value.trim().toLowerCase();
+    for (const person of all('#draft .opts > label')) {
+        person.hidden = !one('input:checked', person) && !person.textContent.toLowerCase().includes(query);
+    }
+});
+
+/* ---------- избор на ментор за тема: изборот останува и на следните страници ---------- */
+const mentorForm = one('#mentor-selection-form');
+if (mentorForm) {
+    const filterValue = one('#mentor-filter-value'), carried = one('#mentor-carried');
+    const updateMentor = () => {
+        const selected = one('.mentor-picker-radio:checked', mentorForm);
+        if (!selected) return;
+        carried.disabled = true;
+        filterValue.disabled = false;
+        filterValue.value = selected.value;
+        one('#selected-mentor-name').textContent = selected.dataset.name;
+        const current = new URL(location.href);
+        current.searchParams.set('mentor', selected.value);
+        if (!current.searchParams.has('page')) current.searchParams.set('page', mentorForm.dataset.page);
+        history.replaceState(history.state, '', current);
+        for (const link of all('.mentor-page-link', mentorForm)) {
+            const target = new URL(link.href);
+            target.searchParams.set('mentor', selected.value);
+            link.href = target;
+        }
+    };
+    mentorForm.addEventListener('change', event => event.target.matches('.mentor-picker-radio') && updateMentor());
+    window.addEventListener('pageshow', updateMentor);
+}
+
+/* ---------- администрација: пребарување во листата со ментори ---------- */
+all('[data-mentor-filter]').forEach(filter => {
+    const select = filter.form.elements.mentorId;
+    filter.addEventListener('input', () => {
+        const query = filter.value.trim().toLowerCase();
+        for (const option of select.options) option.hidden = !!option.value && !option.textContent.toLowerCase().includes(query);
+        if (select.selectedOptions[0]?.hidden) select.value = '';
+    });
+});

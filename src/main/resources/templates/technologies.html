@@ -1,14 +1,13 @@
-<div th:fragment="body"><h1>Технологии</h1>
-    <form class="box stack" method="post" th:action="@{/admin/technologies}"><label>Технологија<input required
-                                                                                                      maxlength="60"
-                                                                                                      name="name"></label><label>Категорија<input
-            required maxlength="60" name="category"></label>
-        <button>Додај</button>
-    </form>
-    <form class="rowitem" th:each="i:${items}" method="post" th:action="@{/admin/technologies}"><input type="hidden"
-                                                                                                       name="name"
-                                                                                                       th:value="${i.name}">[[${i.category}]]
-        · [[${i.name}]]
-        <button name="toggle" value="true">[[${i.active?'Деактивирај':'Активирај'}]]</button>
-    </form>
+<div th:fragment="body">
+    <div class="hd"><div><h1>Технологии</h1><p>Речник за Thesis Match, темите и предлозите. Неактивна технологија не се нуди за избор.</p></div></div>
+    <div class="review"><section class="box"><h2 class="visually-hidden">Список на технологии</h2>
+        <table class="tbl"><caption class="visually-hidden">Технологии</caption>
+            <thead><tr><th scope="col">Технологија</th><th scope="col">Категорија</th><th scope="col">Состојба</th><th scope="col"><span class="visually-hidden">Дејства</span></th></tr></thead>
+            <tbody><tr th:each="i:${items}"><td class="ttl" th:text="${i.name}"></td><td data-l="Категорија" th:text="${i.category}"></td>
+                <td><span class="pill" th:classappend="${i.active?'on':'off'}" th:text="${i.active?'Активна':'Неактивна'}"></span></td>
+                <td><form class="acts" method="post" th:action="@{/admin/technologies}"><input type="hidden" name="name" th:value="${i.name}">
+                    <button class="btn text small" th:classappend="${i.active?'danger':''}" name="toggle" value="true" th:aria-label="|${i.active?'Деактивирај':'Активирај'}: ${i.name}|" th:text="${i.active?'Деактивирај':'Активирај'}"></button></form></td></tr></tbody></table></section>
+        <aside><form class="panel stack" method="post" th:action="@{/admin/technologies}"><h2>Нова технологија</h2>
+            <label>Технологија<input required maxlength="60" name="name" autocomplete="off"></label><label>Категорија<input required maxlength="60" name="category"></label>
+            <button class="btn primary">Додај</button></form></aside></div>
 </div>

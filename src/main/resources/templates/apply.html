@@ -1,25 +1,17 @@
-<div th:fragment="body">
-    <p>Ментор · [[${c.users[c.canonical(m.id)].name()}]]</p>
-    <h1 class="form-title">[[${t.title}]]</h1>
-    <p>[[${t.summary}]]</p>
-    <th:block th:if="${c.canApply(t)}">
-        <form class="box paper stack" method="post" th:action="@{${path}}">
-            <h2>Аплицирај за тема</h2>
+<div th:fragment="body" class="public studio"><div class="wrap">
+    <div class="pagehead"><a class="crumb" th:href="|/topics/${t.id}|"><svg th:replace="~{parts::icon('chevron','')}"></svg>Назад кон темата</a>
+        <h1>Аплицирај за тема</h1></div>
+    <div class="build">
+        <form class="panel stack" method="post" th:action="@{${path}}" th:if="${c.canApply(t)}">
             <input type="hidden" name="key" th:value="${t.id}">
-            <label>Мотивација за избор на темата *<textarea rows="3" name="motivation" maxlength="3000" required
-                                                            th:text="${old!=null and old.containsKey('motivation')?old['motivation']:''}"></textarea>
-            </label>
-            <label>Релевантни предзнаења и искуство *<textarea rows="3" name="experience" maxlength="3000" required
-                                                               th:text="${old!=null and old.containsKey('experience')?old['experience']:''}"></textarea>
-            </label>
-            <label>Дополнителен коментар<textarea rows="3" name="note" maxlength="3000"
-                                                  th:text="${old!=null and old.containsKey('note')?old['note']:''}"></textarea>
-            </label>
-            <div class="line">
-                <button name="action" value="apply" data-confirm="true" class="primary">Поднеси барање</button>
-                <a href="/dashboard">Откажи</a>
-            </div>
+            <label>Мотивација за избор на темата<textarea rows="5" name="motivation" maxlength="3000" required th:text="${old!=null and old.containsKey('motivation')?old['motivation']:''}"></textarea></label>
+            <label>Релевантни предзнаења и искуство<textarea rows="5" name="experience" maxlength="3000" required th:text="${old!=null and old.containsKey('experience')?old['experience']:''}"></textarea></label>
+            <label>Дополнителен коментар (изборно)<textarea rows="3" name="note" maxlength="3000" th:text="${old!=null and old.containsKey('note')?old['note']:''}"></textarea></label>
+            <div class="bnav"><button name="action" value="apply" data-confirm="Апликацијата ќе ја добие менторот на темата." class="btn primary">Поднеси барање</button><a class="btn text" th:href="|/topics/${t.id}|">Откажи</a></div>
         </form>
-    </th:block>
-    <p th:unless="${c.canApply(t)}">[[${c.denial(t)}]] <a th:href="${c.requestLink(t)}">Мои барања</a></p>
-</div>
+        <div class="panel" th:unless="${c.canApply(t)}"><h2>Сега не можеш да аплицираш</h2><p>[[${c.denial(t)}]]</p><div class="actions"><a class="btn outline" th:href="${c.requestLink(t)}">Мои барања</a></div></div>
+        <aside class="panel first"><h2 th:text="${t.title}"></h2><p th:text="${t.summary}"></p>
+            <dl class="kv"><div><dt>Ментор</dt><dd th:text="${c.users[c.canonical(m.id)].name()}"></dd></div><div><dt>Академска област</dt><dd th:text="${c.areas[t.areaId].name}"></dd></div>
+                <div th:if="${!#strings.isEmpty(t.tech)}"><dt>Технологии</dt><dd th:text="${t.tech}"></dd></div></dl></aside>
+    </div>
+</div></div>

@@ -1,17 +1,12 @@
-<div th:fragment="body">
-    <form class="box paper stack" method="post" th:action="@{${path}}">
-        <h1 class="form-title">Најава</h1>
-        <div class="alert alert-danger" th:if="${param.error!=null}">Неточни податоци или недостапна сметка.</div>
-        <label>Електронска адреса *<input type="email" name="username" autocomplete="username" maxlength="3000" required
-                                          th:value="${old!=null and old.containsKey('username')?old['username']:''}">
-        </label>
-        <label>Лозинка *<input type="password" name="password" autocomplete="current-password" maxlength="72" required minlength="8">
-        </label>
-        <button type="button" class="showPass">Прикажи лозинка</button>
-        <a href="/register">Немаш корисничка сметка? Регистрирај се</a>
-        <div class="line">
-            <button class="primary">Најави се</button>
-            <a href="/">Откажи</a>
-        </div>
+<div th:fragment="body" class="auth public">
+    <form method="post" th:action="@{${path}}">
+        <h1>Најава</h1>
+        <div class="alert alert-danger" role="alert" th:if="${param.error!=null}">Неточни податоци или недостапна сметка.</div>
+        <label>Електронска адреса<input type="email" name="username" autocomplete="username" spellcheck="false" maxlength="3000" required
+               th:value="${old!=null and old.containsKey('username')?old['username']:''}"></label>
+        <label>Лозинка<input type="password" name="password" autocomplete="current-password" maxlength="72" required minlength="8"></label>
+        <div class="pass"><button type="button" class="btn text small showPass">Прикажи лозинка</button></div>
+        <button class="btn primary wide">Најави се</button>
+        <p class="alt">Немаш корисничка сметка? <a href="/register">Регистрирај се</a></p>
     </form>
 </div>

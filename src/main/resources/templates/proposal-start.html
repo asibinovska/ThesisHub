@@ -1,92 +1,64 @@
-<div th:fragment="body" class="guide">
-    <a th:href="${topic!=null ? '/topics/'+topic.id : (mentor!=null ? '/mentors/'+mentor : '/topics')}">← Назад</a>
+<div th:fragment="body" class="studio public"><div class="wrap">
+    <div class="pagehead"><a class="crumb" th:href="${topic!=null ? '/topics/'+topic.id : (mentor!=null ? '/mentors/'+mentor : '/topics')}"><svg th:replace="~{parts::icon('chevron','')}"></svg>Назад</a>
+        <h1 th:text="${topic!=null?'Избери потенцијален ментор':'Избери идеја'}"></h1></div>
     <div th:replace="~{selection-stepper::steps(${topic==null ? 1 : 2}, ${topic!=null}, ${mentor!=null}, false, false)}"></div>
-    <h1 th:text="${topic!=null?'Избери потенцијален ментор':'Избери идеја'}"></h1>
-    <p th:if="${topic!=null}">Пронајди професор чии академски интереси се поврзани со твојата идеја.</p>
-    <div th:if="${topic!=null}" class="box">
-        <small>[[${c.areas[topic.areaId].name}]] · [[${labels[topic.kind]}]]</small>
-        <h2 th:text="${topic.title}"></h2>
-        <p th:text="${topic.tech}"></p>
-    </div>
-    <p th:if="${topic!=null or mentor!=null}" class="selection-current" aria-live="polite">
-        Избран потенцијален ментор <b id="selected-mentor-name"
-                                      th:text="${mentor==null?'—':c.users.get(mentor).name()}"></b>
-    </p>
-    <form method="get" class="box filters" th:action="@{${path}}">
+    <div class="panel resline-block" th:if="${topic!=null or mentor!=null}"><dl class="facts bare">
+        <div th:if="${topic!=null}"><dt>Избрана тема</dt><dd th:text="${topic.title}"></dd></div>
+        <div th:if="${topic!=null}"><dt>Академска област</dt><dd th:text="${c.areas[topic.areaId].name}"></dd></div>
+        <div aria-live="polite"><dt>Потенцијален ментор</dt><dd id="selected-mentor-name" th:text="${mentor==null?'Не е избран':c.users.get(mentor).name()}"></dd></div></dl></div>
+    <form method="get" class="filters" th:action="@{${path}}">
         <input id="mentor-filter-value" type="hidden" name="mentor" th:disabled="${mentor==null}" th:value="${mentor}">
-        <label>Пребарување<input type="search" name="q" th:value="${q}"></label>
-        <label>Академска област<select name="area">
-            <option value="">Сите области</option>
-            <option th:each="a:${c.options()}" th:value="${a.id}" th:text="${a.name}"
-                    th:selected="${a.id.equals(area)}"></option>
-        </select></label>
-        <button>Филтрирај</button>
+        <div class="bar three">
+            <label>Пребарување<input type="search" name="q" autocomplete="off" th:value="${q}" th:placeholder="${topic!=null?'Име или интерес…':'Наслов или технологија…'}"></label>
+            <label>Академска област<select name="area">
+                <option value="">Сите области</option>
+                <option th:each="a:${c.options()}" th:value="${a.id}" th:text="${a.name}" th:selected="${a.id.equals(area)}"></option>
+            </select></label>
+            <button class="btn outline">Филтрирај</button>
+        </div>
     </form>
-    <form method="post" th:action="@{/thesis-builder/start}" th:id="${topic!=null ? 'mentor-selection-form' : null}"
-          th:attr="data-page=${currentPage}">
+    <form method="post" th:action="@{/thesis-builder/start}" th:id="${topic!=null ? 'mentor-selection-form' : null}" th:attr="data-page=${currentPage}">
         <th:block th:if="${topic!=null}">
             <input type="hidden" name="topic" th:value="${topic.id}">
-            <p th:if="${mentorChoices.empty}">Нема профили според избраните филтри.</p>
-            <input type="hidden" name="mentor" id="mentor-carried"
-                   th:disabled="${mentor==null or mentorOnPage}" th:value="${mentor}">
-            <div class="mentor-picker-grid" role="group" aria-label="Потенцијални ментори">
+            <input type="hidden" name="mentor" id="mentor-carried" th:disabled="${mentor==null or mentorOnPage}" th:value="${mentor}">
+            <p class="nores" th:if="${mentorChoices.empty}">Нема профили според избраните филтри.</p>
+            <div class="pickgrid" role="group" aria-label="Потенцијални ментори">
                 <article class="mentor-picker-card" th:each="m:${mentorChoices}" th:with="name=${c.users[m.id].name()}">
-                    <input class="mentor-picker-radio" type="radio" name="mentor" th:id="|mentor-${m.id}|"
-                           th:value="${m.id}" th:checked="${m.id.equals(mentor)}" th:attr="data-name=${name}">
-                    <label th:for="|mentor-${m.id}|">
-                        <strong th:text="${name}"></strong>
-                        <small th:text="${m.degree}"></small>
-                        <small th:each="ar:${m.areas}" th:text="${ar.name}"></small>
-                        <small th:text="${reasons.get(m.id)}"></small>
-                        <small th:text="${c.intake(m.id)}"></small>
-                        <span class="mentor-picker-check" aria-hidden="true">✓</span>
-                    </label>
-                    <a class="primary" th:href="|/mentors/${m.id}|" target="_blank" rel="noopener"
-                       th:aria-label="|Погледни профил на ${name} (нова картичка)|">Погледни профил →</a>
+                    <label><input class="mentor-picker-radio" type="radio" name="mentor" th:value="${m.id}" th:checked="${m.id.equals(mentor)}" th:attr="data-name=${name}">
+                        <span><b th:text="${name}"></b><small th:text="${m.degree}"></small>
+                            <small><th:block th:each="ar,i:${m.areas}">[[${ar.name}]][[${i.last?'':', '}]]</th:block></small>
+                            <small class="why" th:if="${!#strings.isEmpty(reasons.get(m.id))}" th:text="${reasons.get(m.id)}"></small>
+                            <small th:text="${c.intake(m.id)}"></small></span></label>
+                    <a th:href="|/mentors/${m.id}|" target="_blank" rel="noopener" th:aria-label="|Погледни профил на ${name} (нова картичка)|">Погледни профил</a>
                 </article>
             </div>
-            <p class="mentor-page-count">Прикажани [[${firstMentor}]]–[[${lastMentor}]] од [[${mentorTotal}]]
-                професори</p>
-            <div role="navigation" aria-label="Страници со професори" class="pager mentor-pagination"
-                 th:if="${pageCount>1}">
-                <a th:if="${currentPage>1}" class="mentor-page-link" aria-label="Претходна страница"
-                   th:href="@{${path}(page=${currentPage-1},q=${q},area=${area},mentor=${mentor})}">‹</a>
-                <a class="mentor-page-link" th:each="number:${#numbers.sequence(1,pageCount)}"
-                   th:attr="aria-current=${number==currentPage?'page':null}"
-                   th:classappend="${number==currentPage?'primary':''}" th:text="${number}"
-                   th:href="@{${path}(page=${number},q=${q},area=${area},mentor=${mentor})}"></a>
-                <a th:if="${currentPage<pageCount}" class="mentor-page-link" aria-label="Следна страница"
-                   th:href="@{${path}(page=${currentPage+1},q=${q},area=${area},mentor=${mentor})}">›</a>
+            <p class="note resline" th:if="${!mentorChoices.empty}">Прикажани [[${firstMentor}]]–[[${lastMentor}]] од [[${mentorTotal}]] професори</p>
+            <div role="navigation" aria-label="Страници со професори" class="line pager" th:if="${pageCount>1}">
+                <a th:if="${currentPage>1}" class="mentor-page-link" aria-label="Претходна страница" th:href="@{${path}(page=${currentPage-1},q=${q},area=${area},mentor=${mentor})}">Претходна</a>
+                <a class="mentor-page-link" th:each="number:${#numbers.sequence(1,pageCount)}" th:attr="aria-current=${number==currentPage?'page':null}"
+                   th:text="${number}" th:href="@{${path}(page=${number},q=${q},area=${area},mentor=${mentor})}"></a>
+                <a th:if="${currentPage<pageCount}" class="mentor-page-link" aria-label="Следна страница" th:href="@{${path}(page=${currentPage+1},q=${q},area=${area},mentor=${mentor})}">Следна</a>
             </div>
-            <div class="line flow-actions">
-                <button class="outline" name="skip" value="true">Ќе изберам ментор подоцна</button>
-                <button class="primary">Продолжи кон подготовка на предлог →</button>
-            </div>
+            <div class="pickbar"><button class="btn text" name="skip" value="true">Ќе изберам ментор подоцна</button>
+                <button class="btn primary">Продолжи кон подготовка на предлог</button></div>
         </th:block>
         <th:block th:if="${topic==null}">
             <input th:if="${mentor!=null}" type="hidden" name="mentor" th:value="${mentor}">
-            <p th:if="${topicChoices.empty}">Нема теми според избраните филтри.</p>
-            <div class="topic-selection-grid">
+            <div class="pickbar lift"><span class="note">Немаш идеја од листата? Опиши своја.</span><button class="btn outline">Подготви сопствена идеја</button></div>
+            <p class="nores" th:if="${topicChoices.empty}">Нема теми според избраните филтри.</p>
+            <div class="pickgrid">
                 <article class="topic-selection-card" th:each="t:${topicChoices}">
-                    <small th:text="${c.areas[t.areaId].name}"></small>
+                    <span th:replace="~{parts::avail(${t})}"></span>
                     <h3 th:text="${t.title}"></h3>
-                    <small th:text="${labels[t.status]}"></small>
-                    <small th:if="${mentor!=null}"
-                           th:text="${mentor.equals(c.canonical(t.mentorId))?'Автор на темата':(reasons.containsKey(t.id)?'Поврзана идеја':'Други теми и идеи')}"></small>
-                    <p th:text="${t.summary}"></p>
-                    <p th:if="${reasons.containsKey(t.id)}" th:text="${reasons.get(t.id)}"></p>
-                    <a class="primary" th:if="${c.canApply(t)}" th:href="|/student/topics/${t.id}/apply|">Аплицирај кај
-                        [[${c.users[c.canonical(t.mentorId)].name()}]]</a>
-                    <div class="card-actions">
-                        <button th:class="${c.canApply(t)?'outline':'primary'}" name="topic" th:value="${t.id}">Користи
-                            како основа за предлог
-                        </button>
+                    <small th:text="${c.areas[t.areaId].name}"></small>
+                    <small class="why" th:if="${mentor!=null}" th:text="${mentor.equals(c.canonical(t.mentorId))?'Автор на темата':(reasons.containsKey(t.id)?'Поврзана идеја':'Други теми и идеи')}"></small>
+                    <p class="clamp" th:text="${reasons.containsKey(t.id) ? reasons.get(t.id) : t.summary}"></p>
+                    <div class="foot-actions">
+                        <a class="btn text small" th:if="${c.canApply(t)}" th:href="|/student/topics/${t.id}/apply|">Аплицирај кај [[${c.users[c.canonical(t.mentorId)].name()}]]</a>
+                        <button class="btn soft small wide" name="topic" th:value="${t.id}" th:aria-label="|Користи како основа: ${t.title}|">Користи како основа</button>
                     </div>
                 </article>
             </div>
-            <div class="flow-actions">
-                <button class="primary">Подготви сопствена идеја</button>
-            </div>
         </th:block>
     </form>
-</div>
+</div></div>

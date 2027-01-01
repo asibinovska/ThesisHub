@@ -1,97 +1,59 @@
-<div th:fragment="body" class="topic-page">
-    <div role="navigation" class="topic-breadcrumb" aria-label="Патека до темата">
-        <a href="/">Почетна</a><span aria-hidden="true">/</span>
-        <a href="/topics">Дипломски теми</a><span aria-hidden="true">/</span>
-        <span aria-current="page">Детали</span>
-    </div>
-
-    <section class="box topic-intro">
-        <div class="tags">
-            <span th:replace="~{parts::badge(${t.status})}"></span>
-            <span th:text="${c.areas[t.areaId].name}"></span>
-            <span th:text="${labels[t.kind]}"></span>
-        </div>
+<div th:fragment="body" class="public topic-page">
+    <section class="topic-intro hero"><div class="wrap bandpad">
+        <a class="crumb" href="/topics"><svg th:replace="~{parts::icon('chevron','')}"></svg>Дипломски теми</a>
+        <div class="line"><span th:replace="~{parts::avail(${t})}"></span><a class="note" th:href="|/topics?area=${t.areaId}|" th:text="${c.areas[t.areaId].name}"></a></div>
         <h1 th:text="${t.title}"></h1>
-        <dl class="topic-facts">
-            <div>
-                <dt>Тежина</dt>
-                <dd th:text="${labels.get(t.difficulty) ?: 'Нема податок'}"></dd>
-            </div>
-            <div>
-                <dt>Времетраење</dt>
-                <dd th:text="${t.estimatedMonths == null ? 'Нема податок' : t.estimatedMonths + ' мес.'}"></dd>
-            </div>
-        </dl>
-        <p class="topic-note" th:if="${t.visible()}">[[${c.mentors[t.mentorId].sample?'Демо-тема':'Тема објавена од
-            овластен ментор во ThesisHub.'}]] · [[${c.accepting(t)?'Прима апликации':'Не прима апликации'}]]</p>
-        <p class="topic-note" th:if="${t.idea()}">Оваа тема е илустративен предлог на ThesisHub. Технологиите, рокот и
-            тежината се проценети.</p>
-        <a th:if="${t.official()}" th:href="${t.source}">Официјален извор ↗</a>
-    </section>
-
-    <div class="topic-content" th:classappend="${m!=null} ? 'with-mentor'">
-        <section class="box topic-info">
-            <section class="topic-description">
-                <h2>Опис на темата</h2>
-                <p class="multiline" th:text="${t.description}"></p>
-            </section>
-            <div class="topic-blocks">
-                <section>
-                    <h3>Цел на дипломската работа</h3>
-                    <p class="multiline" th:text="${t.objective}"></p>
-                </section>
-                <section>
-                    <h3>Очекувани резултати</h3>
-                    <p class="multiline" th:text="${t.outcome}"></p>
-                </section>
-                <section>
-                    <h3>Потребни предзнаења</h3>
-                    <p class="multiline" th:text="${t.requirements}"></p>
-                </section>
-                <section th:if="${!#strings.isEmpty(t.tech)}">
-                    <h3>Предложени технологии</h3>
-                    <div class="tags">
-                        <span th:each="technology : ${#strings.arraySplit(t.tech, ',')}"
-                              th:text="${#strings.trim(technology)}"></span>
-                    </div>
-                </section>
-            </div>
-        </section>
-        <aside th:if="${m!=null}">
-            <article th:replace="~{parts::mentor(${c.mentors[c.canonical(m.id)]})}"></article>
-            <div class="box" th:if="${t.published!=null or t.editable() or c.active(c.id())!=null}">
-                <p th:if="${t.published!=null}">Објавена на [[${#temporals.format(t.published,'dd.MM.yyyy')}]]</p>
-                <th:block th:if="${c.accepting(t)}">
-                    <a th:if="${c.me==null}" class="primary" th:href="|/student/topics/${t.id}/apply|">Најави се за да
-                        аплицираш</a>
+        <p class="lead" th:text="${t.summary}"></p>
+    </div></section>
+    <div class="wrap">
+    <dl class="facts">
+        <div><dt>Тип на тема</dt><dd th:text="${labels[t.kind]}"></dd></div>
+        <div><dt>Ниво</dt><dd th:text="${labels.get(t.difficulty) ?: 'Нема податок'}"></dd></div>
+        <div><dt>Времетраење</dt><dd th:text="${t.estimatedMonths == null ? 'Нема податок' : t.estimatedMonths + ' мес.'}"></dd></div>
+        <div th:if="${!t.tags().empty}"><dt>Технологии</dt><dd th:text="${#strings.listJoin(t.tags(),', ')}"></dd></div>
+        <div th:if="${t.published!=null}"><dt>Објавена</dt><dd th:text="${#temporals.format(t.published,'dd.MM.yyyy')}"></dd></div>
+    </dl>
+    <div class="split">
+        <article class="prose">
+            <section class="topic-description"><h2>Опис на темата</h2><p class="multiline" th:text="${t.description}"></p></section>
+            <h2>Цел на дипломската работа</h2><p class="multiline" th:text="${t.objective}"></p>
+            <h2>Потребни предзнаења</h2><p class="multiline" th:text="${t.requirements}"></p>
+            <h2>Очекувани резултати</h2><p class="multiline" th:text="${t.outcome}"></p>
+        </article>
+        <aside class="stack">
+            <section class="panel topic-actions stack">
+                <h2 th:text="${t.idea()?'Искористи ја идејата':(c.accepting(t)?'Аплицирај за темата':(t.official()?'Официјално објавена тема':'Темата не прима апликации'))}"></h2>
+                <p th:if="${t.idea()}">Оваа тема е илустративен предлог на ThesisHub, не објавена тема. Технологиите, рокот и нивото се проценети.</p>
+                <p th:if="${t.visible()}" th:text="${c.accepting(t)?'Менторот прима апликации. Во апликацијата ги опишуваш мотивацијата и искуството.':'Темата е доделена или менторот моментално не прима нови барања.'}"></p>
+                <p th:if="${t.official()}"><a th:href="${t.source}">Официјален извор</a></p>
+                <th:block th:if="${m!=null and c.accepting(t)}">
+                    <a th:if="${c.me==null}" class="btn primary wide" th:href="|/student/topics/${t.id}/apply|">Најави се за да аплицираш</a>
                     <th:block th:if="${c.role('STUDENT')}">
-                        <a th:if="${c.applied(t.id)}" th:href="${c.requestLink(t)}">Веќе имаш поднесено барање</a>
-                        <a th:if="${c.canApply(t)}" class="primary" th:href="|/student/topics/${t.id}/apply|">Аплицирај
-                            за објавена тема</a>
+                        <a th:if="${c.applied(t.id)}" class="btn outline wide" th:href="${c.requestLink(t)}">Веќе имаш поднесено барање</a>
+                        <a th:if="${c.canApply(t)}" class="btn primary wide" th:href="|/student/topics/${t.id}/apply|">Аплицирај за објавена тема</a>
                     </th:block>
                 </th:block>
-                <a th:if="${c.active(c.id())!=null}" href="/student/dashboard">Веќе имаш договорена тема.</a>
-                <a th:if="${m.id.equals(c.id()) and t.editable() and c.pending(t.id)==0}"
-                   th:href="|/mentor/topics/${t.id}/edit|">Уреди тема</a>
-            </div>
+                <form method="post" th:action="@{/thesis-builder/start}" th:if="${c.publicTopic(t) and (c.me==null or c.role('STUDENT'))}">
+                    <input type="hidden" name="topic" th:value="${t.id}">
+                    <button class="btn wide" th:classappend="${c.canApply(t) or (c.me==null and c.accepting(t))?'outline':'primary'}"
+                            th:text="${t.idea()?'Користи идеја како основа':'Адаптирај како сопствен предлог'}"></button>
+                </form>
+                <p th:if="${c.active(c.id())!=null}"><a href="/student/dashboard">Веќе имаш договорена тема.</a></p>
+                <a class="btn outline wide" th:if="${m!=null and m.id.equals(c.id()) and t.editable() and c.pending(t.id)==0}" th:href="|/mentor/topics/${t.id}/edit|">Уреди тема</a>
+            </section>
+            <section class="panel" th:if="${m!=null}" th:with="p=${c.mentors[c.canonical(m.id)]}"><h2>Ментор</h2>
+                <div class="p-id"><span class="avatar" aria-hidden="true" th:text="${c.initials(p.id)}"></span>
+                    <div><a th:href="|/mentors/${p.id}|" th:text="${c.users[p.id].name()}"></a>
+                        <small th:text="${p.sample?'Измислена тест-сметка':(p.source!=null?p.degree:'Овластен ментор')}"></small></div></div>
+            </section>
+            <section class="panel topic-match" th:if="${c.me==null or c.role('STUDENT')}">
+                <h2>Дали ти одговара?</h2>
+                <a class="btn soft wide" th:if="${score==null}" th:href="|/thesis-match?topic=${t.id}|">Провери совпаѓање</a>
+                <th:block th:if="${score!=null}"><div th:replace="~{guide::score(${score})}"></div></th:block>
+            </section>
         </aside>
     </div>
-    <div class="topic-match" th:if="${c.me==null or c.role('STUDENT')}">
-        <p>Колку оваа тема одговара на твоите интереси?</p>
-        <a class="outline" th:if="${score==null}" th:href="|/thesis-match?topic=${t.id}|">Провери совпаѓање со моите
-            интереси</a>
-    </div>
-    <div class="line flow-actions topic-actions" th:if="${c.publicTopic(t) and (c.me==null or c.role('STUDENT'))}">
-        <form method="post" th:action="@{/thesis-builder/start}"><input type="hidden" name="topic" th:value="${t.id}">
-            <button th:class="${c.canApply(t)?'outline':'primary'}"
-                    th:text="${t.idea()?'Користи идеја како основа':'Адаптирај како сопствен предлог'}"></button>
-        </form>
-    </div>
-    <th:block th:if="${score!=null}">
-        <div th:replace="~{guide::score(${score})}"></div>
-    </th:block>
-
     <div th:replace="~{guide::suggestions}"></div>
-    <a th:if="${relatedCount>3 and (c.me==null or c.role('STUDENT'))}"
-       class="outline" th:href="|/topics/${t.id}/select-mentor|">Разгледај ги сите поврзани ментори →</a>
+    <div class="actions" th:if="${relatedCount>3 and (c.me==null or c.role('STUDENT'))}"><a class="btn outline" th:href="|/topics/${t.id}/select-mentor|">Сите поврзани ментори ([[${relatedCount}]])</a></div>
+    </div>
 </div>

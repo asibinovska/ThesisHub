@@ -1,41 +1,38 @@
 <div th:fragment="body">
-    <nav class="line" aria-label="Академски каталог">
-        <a href="#topics">Теми</a><a href="#professors">Професори</a>
-        <a href="/admin/areas">Академски области</a><a href="/admin/technologies">Технологии</a>
-    </nav>
-    <h1>Академски каталог</h1>
-    <h2 id="professors">Јавни профили</h2>
+    <div class="hd"><div><h1>Академски каталог</h1><p>Идеи, официјално објавени теми и јавни професорски профили. Секој академски податок бара извор.</p></div></div>
+    <nav class="tabs" aria-label="Академски каталог"><a href="#professors">Јавни профили</a><a href="#topics">Академски теми</a><a href="/admin/areas">Академски области</a><a href="/admin/technologies">Технологии</a></nav>
+    <h2 id="professors" class="part-head">Јавни профили</h2>
     <p>Провери го официјалниот извор пред да ја зачуваш биографијата или истражувачките интереси.</p>
-    <details class="box" th:each="m:${c.professors()}" th:if="${m.academic!=null}">
+    <details class="extra" th:each="m:${c.professors()}" th:if="${m.academic!=null}">
         <summary th:text="${c.users[m.id].name()}"></summary>
         <form class="stack" method="post" th:action="@{/admin/catalog}">
             <label>Извор на профилот<input type="url" required name="profileSource" th:value="${m.source}"></label>
-            <a th:href="${m.source}">Официјален извор ↗</a>
+            <a th:href="${m.source}">Официјален извор</a>
             <input type="hidden" name="type" value="profile"><input type="hidden" name="key" th:value="${m.id}">
             <label>Биографија<textarea name="description" required maxlength="3000"
                                        th:text="${m.bio}"></textarea></label>
             <label>Истражувачки интереси<textarea name="interests" required maxlength="800"
                                                   th:text="${m.academic.interests}"></textarea></label>
-            <button class="primary">Зачувај измена</button>
+            <button class="btn primary">Зачувај измена</button>
         </form>
     </details>
-    <h2 id="topics">Академски теми</h2>
-    <details class="box">
+    <h2 id="topics" class="part-head">Академски теми</h2>
+    <details class="extra">
         <summary>Додај тема</summary>
         <form th:replace="~{academic-admin::topicForm(null)}"></form>
     </details>
-    <details class="box" th:each="t:${c.published()}" th:if="${t.idea() or t.official()}">
+    <details class="extra" th:each="t:${c.published()}" th:if="${t.idea() or t.official()}">
         <summary th:text="${t.title}"></summary>
         <form th:replace="~{academic-admin::topicForm(${t})}"></form>
-        <details>
+        <details class="sub">
             <summary>Поврзи предмет со документирана програма</summary>
             <form method="post" class="stack" th:action="@{/admin/catalog}">
                 <input type="hidden" name="key" th:value="${t.id}">
                 <label>Шифра на предмет<input required name="code" maxlength="25"></label>
                 <label>Назив<input name="subjectTitle" maxlength="250"></label>
                 <label>Официјална програма на ФИНКИ<input type="url" name="subjectSource"></label>
-                <button name="type" value="subject">Зачувај врска</button>
-                <button name="type" value="removeSubject" data-confirm="Отстрани ја врската со оваа шифра?">Отстрани по
+                <button class="btn primary" name="type" value="subject">Зачувај врска</button>
+                <button class="btn text danger" name="type" value="removeSubject" data-confirm="Отстрани ја врската со оваа шифра?">Отстрани по
                     шифра
                 </button>
             </form>
@@ -49,7 +46,7 @@
                     <input type="hidden" name="type" value="unlink">
                     <input type="hidden" name="key" th:value="${t.id}">
                     <input type="hidden" name="mentorId" th:value="${link.mentorId}">
-                    <button class="outline">Отстрани врска</button>
+                    <button class="btn text danger small">Отстрани врска</button>
                 </form>
             </div>
             <form method="post" class="stack" th:action="@{/admin/catalog}">
@@ -61,7 +58,7 @@
                 </select></label>
                 <label>Образложение за академската релевантност<textarea name="reason" maxlength="500"
                                                                          required></textarea></label>
-                <button class="primary">Зачувај врска</button>
+                <button class="btn primary">Зачувај врска</button>
             </form>
         </section>
     </details>
@@ -95,7 +92,7 @@
         <option th:each="kind:${kinds}" th:value="${kind}" th:text="${labels.get(kind)}"
                 th:selected="${t!=null and t.kind==kind}"></option>
     </select></label>
-    <label>Тежина<select name="difficulty" required>
+    <label>Ниво<select name="difficulty" required>
         <option th:each="level:${levels}" th:value="${level}" th:text="${labels.get(level)}"
                 th:selected="${t!=null and t.difficulty==level}"></option>
     </select></label>
@@ -106,5 +103,5 @@
                 th:selected="${t!=null and t.mentorId==m.id}"></option>
     </select></label>
     <label>Официјален извор од ФИНКИ<input name="source" type="url" th:value="${t?.source}"></label>
-    <button class="primary">Зачувај тема</button>
+    <button class="btn primary">Зачувај тема</button>
 </form>

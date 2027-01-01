@@ -1,190 +1,116 @@
-<div th:fragment="body" class="guide">
-    <form class="box stack" th:if="${param.replace!=null and c.me==null}" method="post"
-          th:action="@{/thesis-builder/replace}">
+<div th:fragment="body" class="studio public"><div class="wrap">
+    <form class="topic-note warn resline" th:if="${param.replace!=null and c.me==null}" method="post" th:action="@{/thesis-builder/replace}">
         <input type="hidden" name="previous" th:value="${d.id}">
         <p>Постои гостински нацрт. Ако започнеш нов, ќе го изгубиш тековниот.</p>
-        <button>Замени го нацртот</button>
-        <a th:href="${path}">Продолжи со тековниот</a>
+        <button class="btn outline">Замени го нацртот</button><a th:href="${path}">Продолжи со тековниот</a>
     </form>
+    <div class="pagehead"><h1 th:text="${steps[n-1]}"></h1></div>
     <ol class="builder-progress" aria-label="Чекори на предлогот">
-        <li th:each="step,i:${steps}" th:classappend="${i.count==n ? 'current' : ''}"
-            th:attr="aria-current=${i.count==n ? 'step' : null}">[[${step}]]
-        </li>
+        <li th:each="step,i:${steps}" th:classappend="${i.count lt n ? 'completed' : ''}" th:attr="aria-current=${i.count==n ? 'step' : null}"><span
+            class="step-number" aria-hidden="true" th:text="${i.count lt n ? '✓' : i.count}"></span><span th:text="${step}"></span></li>
     </ol>
-    <h1 th:text="${steps[n-1]}"></h1>
-    <p th:if="${detachedSource}">Изворната тема повеќе не е јавно достапна. Можеш да го измениш и поднесеш нацртот како
-        независен сопствен предлог.</p>
-    <p th:if="${a.containsKey('sourceTopic')}">Предлогот е започнат од каталогот на ThesisHub ·
-        №[[${a.get('sourceTopic')}]] · [[${sourceTitle}]]. Изворната тема не се резервира. За објавена тема измени го
-        насловот или образложи го својот пристап во мотивацијата.</p>
-    <p class="topic-note multiline" th:if="${correction!=null}"><strong>Повратна информација</strong> · [[${correction}]]</p>
-    <form id="draft"
-          class="box stack builder-form"
-          th:classappend="${n==3 ? 'builder-form-preview' : ''}"
-          method="post"
-          th:action="@{${path}}">
-        <input type="hidden" name="n" th:value="${n}">
-        <input type="hidden" name="revision" th:value="${d.revision}">
-
-        <th:block th:if="${n==1}">
-            <label for="title">Предложен наслов
-                <input id="title" name="title" maxlength="250" required th:value="${a.get('title')}">
-            </label>
-            <label for="area">Академска област
-                <select id="area" name="area" required>
-                    <option value="">Избери област</option>
-                    <option th:each="area:${c.options()}" th:value="${area.id}"
-                            th:selected="${area.id.toString()==a.get('area')}" th:text="${area.name}"></option>
-                </select>
-            </label>
-            <label for="idea">Краток опис
-                <textarea id="idea" name="idea" rows="5" minlength="20" maxlength="3000" required
-                          th:text="${a.get('idea')}"></textarea>
-            </label>
-            <label for="kind">Тип на дипломска работа
-                <select id="kind" name="kind" required>
-                    <option value="">Избери тип</option>
-                    <option th:each="kind:${kinds}" th:value="${kind}" th:selected="${kind==a.get('kind')}"
-                            th:text="${labels.get(kind)}"></option>
-                </select>
-            </label>
-            <details th:open="${a.containsKey('objective') or a.containsKey('tech') or a.containsKey('outcome')}">
-                <summary>Цели, технологии и резултати (изборно)</summary>
-                <div class="stack">
-                    <label th:each="field:${fields}"
-                           th:if="${ {'objective','tech','outcome','notes'}.contains(field.key)}">
-                        [[${field.label}]] <small th:if="${field.key=='tech'}">Слободен внес, оддели со запирка или
-                        остави празно.</small>
-                        <textarea rows="2" maxlength="3000" th:name="${field.key}"
-                                  th:text="${a.get(field.key)}"></textarea>
-                    </label>
-                </div>
-            </details>
-            <details
-                    th:open="${correction!=null or problem!=null or a.containsKey('type') or a.containsKey('outputs') or a.containsKey('time')}">
-                <summary>Дополнителни академски детали (изборно)</summary>
-                <div class="stack">
-                    <label>Пристап<select name="type">
-                        <option value="">Неодлучено</option>
-                        <option th:each="v:${types}" th:selected="${a.get('type')==v}" th:text="${v}"
-                                th:value="${v}"></option>
+    <p class="topic-note multiline" th:if="${correction!=null}"><strong>Повратна информација од менторот: </strong>[[${correction}]]</p>
+    <p class="topic-note resline-block" th:if="${detachedSource}">Изворната тема повеќе не е јавно достапна. Можеш да го измениш и поднесеш нацртот како независен сопствен предлог.</p>
+    <form id="draft" method="post" th:action="@{${path}}">
+        <input type="hidden" name="n" th:value="${n}"><input type="hidden" name="revision" th:value="${d.revision}">
+        <div class="build">
+        <div>
+            <div class="panel" th:if="${n==1}">
+                <p class="note">Означените со „изборно“ можеш да ги пополниш и подоцна.</p>
+                <div class="formgrid">
+                    <label class="full">Предложен наслов<input id="title" name="title" maxlength="250" required autocomplete="off" th:value="${a.get('title')}"></label>
+                    <label>Академска област<select id="area" name="area" required>
+                        <option value="">Избери област</option>
+                        <option th:each="area:${c.options()}" th:value="${area.id}" th:selected="${area.id.toString()==a.get('area')}" th:text="${area.name}"></option>
                     </select></label>
-                    <label>Времетраење во месеци<input type="number" name="time" min="1" max="36"
-                                                       th:value="${a.get('time')}"></label>
-                    <fieldset>
-                        <legend>Видови резултати</legend>
-                        <input type="hidden" name="outputs" value="">
-                        <label class="choice" th:each="v:${outputs}"><input type="checkbox" name="outputs"
-                                                                            th:value="${v}"
-                                                                            th:checked="${selectedOutputs.contains(v)}">[[${v}]]</label>
-                    </fieldset>
-                    <label th:each="field:${fields}"
-                           th:unless="${ {'type','time','outputs','title','area','kind','idea','objective','tech','outcome','notes'}.contains(field.key)}">
-                        [[${field.label}]] <small th:if="${field.key=='tech'}">Слободен внес, оддели со запирка или
-                        остави празно.</small>
-                        <textarea rows="2" maxlength="3000" th:name="${field.key}"
-                                  th:text="${a.get(field.key)}"></textarea>
-                    </label>
+                    <label>Тип на дипломска работа<select id="kind" name="kind" required>
+                        <option value="">Избери тип</option>
+                        <option th:each="kind:${kinds}" th:value="${kind}" th:selected="${kind==a.get('kind')}" th:text="${labels.get(kind)}"></option>
+                    </select></label>
+                    <label class="full">Краток опис<small>Кој проблем го решаваш и за кого. Најмалку 20 знаци.</small>
+                        <textarea id="idea" name="idea" rows="5" minlength="20" maxlength="3000" required th:text="${a.get('idea')}"></textarea></label>
                 </div>
-            </details>
-        </th:block>
-
-        <th:block th:if="${n==2}">
-            <p th:if="${d.requestId!=null and chosenMentor!=null}">Изменетиот предлог ќе се врати кај
-                [[${c.users.get(c.canonical(chosenMentor)).name()}]].</p>
-            <fieldset class="stack" th:if="${d.requestId==null}">
-                <legend>Потенцијални ментори</legend>
-                <label>Пребарај по име или област<input type="search" id="mentorSearch"></label>
-                <label class="choice"><input type="radio" name="mentor" value="" th:checked="${chosenMentor==null}"> Ќе
-                    изберам ментор подоцна</label>
-                <div class="box person" th:each="mentor:${mentorChoices}">
-                    <label class="choice"><input type="radio" name="mentor"
-                                                 th:value="${chosenMentor!=null and c.canonical(chosenMentor)==mentor.id?chosenMentor:mentor.id}"
-                                                 th:checked="${chosenMentor!=null and c.canonical(chosenMentor)==mentor.id}">
-                        <strong th:text="${c.users.get(mentor.id).name()}"></strong><small
-                                th:text="${c.intake(mentor.id)}"></small><span th:if="${mentor.degree!=null}"
-                                                                               th:text="${mentor.degree}"></span>
-                    </label>
-                    <p th:if="${reasons.containsKey(mentor.id)}" th:text="${reasons.get(mentor.id)}"></p>
-                    <div class="line"><small th:each="area:${mentor.areas}" th:text="${area.name}"></small>
-                        <a th:href="@{/mentors/{id}(id=${mentor.id})}" target="_blank" rel="noopener">Погледни профил
-                            ↗</a>
+                <details class="extra" th:open="${a.containsKey('objective') or a.containsKey('tech') or a.containsKey('outcome')}">
+                    <summary>Цели, технологии и резултати (изборно)</summary>
+                    <div class="stack">
+                        <label th:each="field:${fields}" th:if="${ {'objective','tech','outcome','notes'}.contains(field.key)}">[[${field.label}]]<small
+                            th:if="${field.key=='tech'}">Слободен внес, оддели со запирка или остави празно.</small>
+                            <textarea rows="2" maxlength="3000" th:name="${field.key}" th:text="${a.get(field.key)}"></textarea></label>
                     </div>
+                </details>
+                <details class="extra" th:open="${correction!=null or problem!=null or a.containsKey('type') or a.containsKey('outputs') or a.containsKey('time')}">
+                    <summary>Дополнителни академски детали (изборно)</summary>
+                    <div class="stack">
+                        <label>Пристап<select name="type">
+                            <option value="">Неодлучено</option>
+                            <option th:each="v:${types}" th:selected="${a.get('type')==v}" th:text="${v}" th:value="${v}"></option>
+                        </select></label>
+                        <label>Времетраење во месеци<input type="number" name="time" min="1" max="36" th:value="${a.get('time')}"></label>
+                        <fieldset><legend class="lab">Видови резултати</legend>
+                            <input type="hidden" name="outputs" value="">
+                            <div class="choices"><label class="choice" th:each="v:${outputs}"><input type="checkbox" name="outputs" th:value="${v}"
+                                th:checked="${selectedOutputs.contains(v)}"><span th:text="${v}"></span></label></div></fieldset>
+                        <label th:each="field:${fields}"
+                            th:unless="${ {'type','time','outputs','title','area','kind','idea','objective','tech','outcome','notes'}.contains(field.key)}">[[${field.label}]]
+                            <textarea rows="2" maxlength="3000" th:name="${field.key}" th:text="${a.get(field.key)}"></textarea></label>
+                    </div>
+                </details>
+            </div>
+
+            <div class="panel" th:if="${n==2}">
+                <p th:if="${d.requestId!=null and chosenMentor!=null}">Изменетиот предлог ќе се врати кај [[${c.users.get(c.canonical(chosenMentor)).name()}]].</p>
+                <fieldset th:if="${d.requestId==null}">
+                    <legend class="visually-hidden">Потенцијални ментори</legend>
+                    <label class="js-only">Пребарај по име или област<input type="search" id="mentorSearch" autocomplete="off"></label>
+                    <div class="opts">
+                        <label><input type="radio" name="mentor" value="" th:checked="${chosenMentor==null}"><span><b>Ќе изберам ментор подоцна</b></span></label>
+                        <label th:each="mentor:${mentorChoices}"><input type="radio" name="mentor"
+                            th:value="${chosenMentor!=null and c.canonical(chosenMentor)==mentor.id?chosenMentor:mentor.id}"
+                            th:checked="${chosenMentor!=null and c.canonical(chosenMentor)==mentor.id}">
+                            <span><b th:text="${c.users.get(mentor.id).name()}"></b>
+                                <small th:if="${mentor.degree!=null}" th:text="${mentor.degree}"></small>
+                                <small><th:block th:each="area,i:${mentor.areas}">[[${area.name}]][[${i.last?'':', '}]]</th:block></small>
+                                <small class="why" th:if="${reasons.containsKey(mentor.id)}" th:text="${reasons.get(mentor.id)}"></small>
+                                <small>[[${c.intake(mentor.id)}]] <a th:href="@{/mentors/{id}(id=${mentor.id})}" target="_blank" rel="noopener"
+                                    th:aria-label="|Погледни профил на ${c.users.get(mentor.id).name()} (нова картичка)|">Погледни профил</a></small></span></label>
+                    </div>
+                </fieldset>
+            </div>
+
+            <article class="document" th:if="${n==3}">
+                <div class="doc">
+                    <section th:each="section:${doc}"><h3 th:text="${section.heading()}"></h3><p th:classappend="${section.heading()=='Предлог-наслов'?'doctitle':''}" th:text="${section.body()}"></p></section>
+                    <section><h3>Потенцијален ментор</h3><p th:text="${chosenMentor==null ? 'Ќе се избере подоцна' : c.users.get(c.canonical(chosenMentor)).name()}"></p></section>
                 </div>
-            </fieldset>
-        </th:block>
-
-        <th:block th:if="${n==3}">
-            <article class="document draft-preview">
-
-                <div class="draft-preview-card"
-                     th:each="section:${doc}"
-                     th:classappend="${section.heading()=='Предлог-наслов'
-            ? 'draft-preview-title draft-preview-full'
-            : (section.heading()=='Краток опис'
-                ? 'draft-preview-full'
-                : '')}">
-
-                    <h2 th:text="${section.heading()}"></h2>
-
-                    <p class="multiline" th:text="${section.body()}"></p>
-
-                </div>
-
-                <div class="draft-preview-card draft-preview-mentor draft-preview-full">
-
-                    <h2>Потенцијален ментор</h2>
-
-                    <p th:text="${chosenMentor==null
-            ? 'Ќе се избере подоцна'
-            : c.users.get(c.canonical(chosenMentor)).name()}">
-                    </p>
-
-                </div>
-
-                <div class="draft-preview-actions draft-preview-full">
-
-                    <a class="outline"
-                       th:href="|${path}?step=1|">
-                        Уреди ја идејата
-                    </a>
-
-                    <a class="outline"
-                       th:href="|${path}?step=2|">
-                        Уреди го изборот на ментор
-                    </a>
-
-                </div>
-
+                <div class="actions"><a class="btn outline small" th:href="|${path}?step=1|">Уреди ја идејата</a><a class="btn outline small" th:href="|${path}?step=2|">Уреди го изборот на ментор</a></div>
             </article>
-            <aside class="topic-note" th:if="${d.requestId==null and chosenMentor!=null and !c.open(chosenMentor)}"
-                   th:with="professor=${c.mentors.get(c.canonical(chosenMentor))}">
-                <p>Изборот е зачуван. Нема активен прием на нови барања. Можеш да подготвиш PDF или да избереш друг
-                    ментор.</p>
-                <div class="line">
-                    <a th:if="${emailDraft!=null}" th:href="${emailDraft}">Подготви е-пошта за
-                        [[${professor.contact}]]</a>
-                    <a th:if="${professor.source!=null}" th:href="${professor.source}" target="_blank" rel="noopener">Официјален
-                        профил ↗</a>
-                </div>
+            <aside class="topic-note resline-block" th:if="${n==3 and d.requestId==null and chosenMentor!=null and !c.open(chosenMentor)}" th:with="professor=${c.mentors.get(c.canonical(chosenMentor))}">
+                <p>Изборот е зачуван, но овој профил не прима барања во ThesisHub. Преземи PDF и контактирај го професорот или избери друг ментор.</p>
+                <div class="line"><a th:if="${emailDraft!=null}" th:href="${emailDraft}">Подготви е-пошта за [[${professor.contact}]]</a>
+                    <a th:if="${professor.source!=null}" th:href="${professor.source}" target="_blank" rel="noopener">Официјален профил</a></div>
             </aside>
-        </th:block>
-
-        <p th:if="${chosenMentor!=null and !c.open(chosenMentor) and d.requestId==null}">Зачуван избор ·
-            [[${c.users.get(c.canonical(chosenMentor)).name()}]]. Поднесување не е достапно.</p>
-        <p th:if="${c.active(c.id())!=null}">Имаш првична согласност. Можеш да зачуваш нацрт.</p>
-        <div class="line">
-            <button th:if="${n>1}" name="op" value="back" formnovalidate>Назад</button>
-            <button th:if="${n<3}" class="primary" name="op" value="next"
-                    th:text="${n==2?'Прегледај предлог':'Продолжи'}"></button>
-            <button th:classappend="${n==3 and !c.open(chosenMentor) ? 'primary' : ''}" name="op" value="save"
-                    formnovalidate
+            <p class="topic-note resline-block" th:if="${c.active(c.id())!=null}">Имаш првична согласност. Можеш да зачуваш нацрт, но не и да поднесеш нов предлог.</p>
+            <div class="bnav">
+                <!--/* Првото копче е она што го активира Enter, па чекорот напред мора да е прв. */-->
+                <button th:if="${n lt 3}" class="btn primary" name="op" value="next" th:text="${n==2?'Прегледај предлог':'Продолжи'}"></button>
+                <button th:if="${n==3 and c.active(c.id())==null and (d.requestId!=null or c.open(chosenMentor))}" class="btn primary" name="op" value="send"
+                    data-confirm="Предлогот ќе го добие избраниот ментор за првично разгледување."
+                    th:text="${c.me==null?'Најави се за поднесување':(d.requestId!=null?'Повторно поднеси':'Поднеси предлог')}"></button>
+                <button class="btn" th:classappend="${n==3 and !c.open(chosenMentor) ? 'primary' : 'outline'}" name="op" value="save" formnovalidate
                     th:text="${c.me==null?'Најави се и зачувај':(n==3?'Зачувај предлог':'Зачувај нацрт')}"></button>
-            <a th:if="${n==3}" class="outline" th:href="|${path}/pdf|">Преземи PDF</a>
-            <button th:if="${n==3 and c.active(c.id())==null and (d.requestId!=null or c.open(chosenMentor))}"
-                    class="primary" name="op" value="send"
-                    data-confirm="Дали сакаш да го поднесеш предлогот за првично разгледување?"
-                    th:text="${c.me==null?'Најави се за поднесување':(d.requestId!=null?'Повторно поднеси':'Поднеси предлог за првично разгледување')}"></button>
+                <a th:if="${n==3}" class="btn outline" th:href="|${path}/pdf|">Преземи PDF</a>
+                <button th:if="${n>1}" class="btn text" name="op" value="back" formnovalidate>Назад</button>
+            </div>
+        </div>
+        <aside class="panel"><h2>Твојот предлог</h2>
+            <dl class="kv">
+                <div><dt>Наслов</dt><dd th:text="${#strings.isEmpty(a.get('title'))?'Уште не е внесен':a.get('title')}"></dd></div>
+                <div><dt>Ментор</dt><dd th:text="${chosenMentor==null ? 'Не е избран' : c.users.get(c.canonical(chosenMentor)).name()}"></dd></div>
+                <div th:if="${a.containsKey('sourceTopic')}"><dt>Изворна тема</dt><dd th:text="${sourceTitle}"></dd></div>
+            </dl>
+            <p class="note" th:if="${a.containsKey('sourceTopic')}">Изворната тема не се резервира. За објавена тема измени го насловот или образложи го својот пристап.</p>
+            <p class="note" th:unless="${a.containsKey('sourceTopic')}">Ова е неофицијален предлог за прв разговор со ментор.</p>
+        </aside>
         </div>
     </form>
-</div>
+</div></div>

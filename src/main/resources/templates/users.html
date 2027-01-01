@@ -1,44 +1,25 @@
 <div th:fragment="body">
-    <h1>Корисници</h1><a class="primary" href="/admin/users/new">Креирај менторска сметка</a>
-    <form class="box filters">
-        <div th:replace="~{parts::search}">
-        </div>
-        <label>Улога<select name="kind">
-            <option value="">Сите</option>
-            <option value="STUDENT" th:selected="${param.kind!=null and param.kind[0]=='STUDENT'}">Студент</option>
-            <option value="MENTOR" th:selected="${param.kind!=null and param.kind[0]=='MENTOR'}">Ментор</option>
-            <option value="ADMIN" th:selected="${param.kind!=null and param.kind[0]=='ADMIN'}">Администратор</option>
-        </select>
-        </label>
-        <label>Статус<select name="status">
-            <option value="">Сите</option>
-            <option value="true" th:selected="${param.status!=null and param.status[0]=='true'}">Активни</option>
-            <option value="false" th:selected="${param.status!=null and param.status[0]=='false'}">Неактивни</option>
-        </select>
-        </label>
-        <button class="primary">Примени филтри</button>
-        <a th:href="${path}">Исчисти филтри</a>
-    </form>
-    <p th:if="${total==0}">Нема корисници.</p>
-    <article class="box rowitem" th:each="u:${rows}">
-        <div><small>[[${labels[u.role]}]] · [[${#temporals.format(u.created,'dd.MM.yyyy')}]] ·
-            [[${u.active?'Активен':'Неактивен'}]]</small>
-            <h3>[[${u.name()}]]</h3>[[${u.email}]]
-        </div>
-        <div class="line"><a th:href="|/admin/users/${u.id}|">Преглед</a><a
-                th:href="|/admin/users/${u.id}/edit|">Уреди</a>
-            <th:block th:if="${!u.id.equals(c.id()) and !c.busy(u.id)}">
-                <form th:if="${!u.active}" method="post" th:action="@{${path}}">
-                    <input type="hidden" name="key" th:value="${u.id}">
-                    <button name="action" value="toggleUser" data-confirm="true" class="primary">Активирај</button>
-                </form>
-                <form th:if="${u.active}" method="post" th:action="@{${path}}">
-                    <input type="hidden" name="key" th:value="${u.id}">
-                    <button name="action" value="toggleUser" data-confirm="true" class="primary">Деактивирај</button>
-                </form>
-            </th:block>
-        </div>
-    </article>
-    <div th:replace="~{parts::pager}">
-    </div>
+    <div class="hd"><div><h1>Корисници</h1><p>Вкупно според филтрите: [[${total}]]</p></div><a class="btn primary" href="/admin/users/new">Креирај менторска сметка</a></div>
+    <section class="box"><h2 class="visually-hidden">Список на корисници</h2>
+        <form class="filters" role="search"><div class="bar four">
+            <label>Пребарување<input name="q" type="search" autocomplete="off" placeholder="Име или електронска адреса…" th:value="${param.q}"></label>
+            <label>Улога<select name="kind"><option value="">Сите</option>
+                <option th:each="k:${ {'STUDENT','MENTOR','ADMIN'} }" th:value="${k}" th:text="${labels[k]}" th:selected="${param.kind!=null and param.kind[0]==k}"></option></select></label>
+            <label>Статус<select name="status"><option value="">Сите</option>
+                <option value="true" th:selected="${param.status!=null and param.status[0]=='true'}">Активни</option>
+                <option value="false" th:selected="${param.status!=null and param.status[0]=='false'}">Неактивни</option></select></label>
+            <button class="btn outline">Примени филтри</button></div>
+            <p class="resline" th:if="${!#strings.isEmpty(param.q) or !#strings.isEmpty(param.kind) or !#strings.isEmpty(param.status)}"><a th:href="${path}">Исчисти филтри</a></p></form>
+        <p class="nores" th:if="${total==0}">Нема корисници за овие филтри.</p>
+        <table class="tbl" th:if="${total>0}"><caption class="visually-hidden">Корисници</caption>
+            <thead><tr><th scope="col">Корисник</th><th scope="col">Улога</th><th scope="col">Креирана</th><th scope="col">Сметка</th><th scope="col"><span class="visually-hidden">Дејства</span></th></tr></thead>
+            <tbody><tr th:each="u:${rows}"><td><a class="ttl" th:href="|/admin/users/${u.id}|" th:text="${u.name()}"></a><small class="note" th:text="${u.email}"></small></td>
+                <td data-l="Улога" th:text="${labels[u.role]}"></td><td class="num" data-l="Креирана" th:text="${#temporals.format(u.created,'dd.MM.yyyy')}"></td>
+                <td><span class="pill" th:classappend="${u.active?'on':'off'}" th:text="${u.active?'Активна':'Неактивна'}"></span></td>
+                <td><div class="acts"><a class="btn text small" th:href="|/admin/users/${u.id}/edit|" th:aria-label="|Уреди: ${u.name()}|">Уреди</a>
+                    <form th:if="${!u.id.equals(c.id()) and !c.busy(u.id)}" method="post" th:action="@{${path}}"><input type="hidden" name="key" th:value="${u.id}">
+                        <button name="action" value="toggleUser" class="btn text small" th:classappend="${u.active?'danger':''}" th:attr="data-confirm=${u.active?u.name()+' нема да може да се најави.':u.name()+' повторно ќе може да се најави.'}"
+                            th:aria-label="|${u.active?'Деактивирај':'Активирај'}: ${u.name()}|" th:text="${u.active?'Деактивирај':'Активирај'}"></button></form></div></td></tr></tbody></table>
+    </section>
+    <div th:replace="~{parts::pager}"></div>
 </div>
