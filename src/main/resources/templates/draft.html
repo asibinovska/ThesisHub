@@ -155,7 +155,7 @@
                                         <b th:text="${c.users.get(mentor.id).name()}"></b>
                                         <small th:if="${mentor.degree!=null}" th:text="${mentor.degree}"></small>
                                         <small><th:block
-                                                th:each="area,i:${mentor.areas}">[[${area.name}]][[${i.last?'':', '}]]</th:block></small>
+                                                th:each="area,i:${mentor.sortedAreas()}">[[${area.name}]][[${i.last?'':', '}]]</th:block></small>
                                         <small class="why"
                                                th:if="${reasons.containsKey(mentor.id)}"
                                                th:text="${reasons.get(mentor.id)}"></small>

@@ -79,7 +79,7 @@
                             <span>
                                 <b th:text="${name}"></b>
                                 <small th:text="${m.degree}"></small>
-                                <small><th:block th:each="ar,i:${m.areas}">[[${ar.name}]][[${i.last?'':', '}]]</th:block></small>
+                                <small><th:block th:each="ar,i:${m.sortedAreas()}">[[${ar.name}]][[${i.last?'':', '}]]</th:block></small>
                                 <small class="why"
                                        th:if="${!#strings.isEmpty(reasons.get(m.id))}"
                                        th:text="${reasons.get(m.id)}"></small>

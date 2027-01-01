@@ -101,7 +101,7 @@
     <dl>
         <dt>Академски области</dt>
         <dd>
-            <span th:each="a,i:${m.areas}"
+            <span th:each="a,i:${m.sortedAreas()}"
                     th:if="${i.index<3}">[[${a.name}]][[${i.last or i.index==2?'':', '}]]</span><span
                     th:if="${m.areas.size()>3}"> и уште [[${m.areas.size()-3}]]</span>
         </dd>

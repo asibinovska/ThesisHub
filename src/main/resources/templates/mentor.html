@@ -84,7 +84,7 @@
                 </section>
                 <section class="panel">
                     <h2>Академски области</h2>
-                    <div class="tags"><span th:each="a:${m.areas}" th:text="${a.name}"></span></div>
+                    <div class="tags"><span th:each="a:${m.sortedAreas()}" th:text="${a.name}"></span></div>
                 </section>
                 <th:block th:if="${academic!=null}">
                     <section th:replace="~{academic::consultation}"></section>

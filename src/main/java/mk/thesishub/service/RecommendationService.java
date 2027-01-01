@@ -160,7 +160,7 @@ public class RecommendationService {
 
     private String evidence(Mentor m) {
         var evidence = new StringJoiner(" ");
-        m.areas.forEach(a -> evidence.add(a.name));
+        m.sortedAreas().forEach(a -> evidence.add(a.name));
         if (m.academic != null) {
             evidence.add(Objects.toString(m.academic.interests(), ""));
             m.academic.unclassified().forEach(course -> evidence.add(course.title()));
@@ -233,10 +233,9 @@ public class RecommendationService {
                 .map(
                         m -> {
                             var areas =
-                                    m.areas.stream()
+                                    m.sortedAreas().stream()
                                             .filter(a -> selectedAreas.contains(a.id.toString()))
                                             .map(a -> a.name)
-                                            .sorted()
                                             .toList();
                             String topics = published.stream()
                                     .filter(t -> m.id.equals(c.canonical(t.mentorId)))

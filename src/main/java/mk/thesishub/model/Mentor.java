@@ -27,6 +27,11 @@ public class Mentor {
             inverseJoinColumns = @JoinColumn(name = "area_id"))
     public Set<Area> areas = new LinkedHashSet<>();
 
+    // Hibernate keeps the set unordered, so every list shown to the user comes from here.
+    public List<Area> sortedAreas() {
+        return areas.stream().sorted(Area.BY_NAME).toList();
+    }
+
     public boolean has(Long key) {
         return areas.stream().anyMatch(a -> a.id.equals(key));
     }

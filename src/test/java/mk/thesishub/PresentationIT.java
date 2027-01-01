@@ -285,4 +285,31 @@ class PresentationIT extends WebFlowIT {
         assertTrue(guest("/").contains("class=\"b-name\">Твоето име"));
         assertTrue(page(2, "MENTOR", "/").contains("class=\"b-name\">Твоето име"));
     }
+
+    @Test
+    @DisplayName("Областите на менторот се по македонска азбука, исти при секое освежување")
+    void mentorAreasKeepTheMacedonianOrder() throws Exception {
+        db.update("delete from mentor_areas where mentor_id=2");
+        for (String name : List.of("Ќелии", "Ѓеодезија", "Училишта", "Кодови", "Темели", "Датотеки", "Јазици",
+                "Европа", "Испити")) {
+            db.update("insert into areas(name,description,active) values (?,'',true)", name);
+            db.update("insert into mentor_areas select 2,id from areas where name=?", name);
+        }
+        String mentor = value("select last_name from users where id=2");
+        for (int refresh = 1; refresh <= 3; refresh++) {
+            assertTrue(plain("/mentors/2").contains(
+                    "Датотеки Ѓеодезија Европа Испити Јазици Кодови Темели Ќелии Училишта"), "Профил, " + refresh);
+            assertTrue(plain("/mentors?mode=demo&q=" + mentor).contains("Датотеки, Ѓеодезија, Европа и уште 6"),
+                    "Листа, " + refresh);
+            assertTrue(plain("/topics/35/select-mentor?q=" + mentor).contains(
+                            "Датотеки, Ѓеодезија, Европа, Испити, Јазици, Кодови, Темели, Ќелии, Училишта"),
+                    "Избор на ментор, " + refresh);
+        }
+    }
+
+    /** The visible text of a page, with single spaces. */
+    private String plain(String url) throws Exception {
+        em.clear();
+        return guest(url).replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").replace(" , ", ", ");
+    }
 }
