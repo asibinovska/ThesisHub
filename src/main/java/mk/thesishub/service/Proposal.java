@@ -3,6 +3,7 @@ package mk.thesishub.service;
 import static mk.thesishub.service.RecommendationService.*;
 
 import java.util.*;
+import mk.thesishub.model.Submission;
 
 public class Proposal {
   public static final List<String> STEPS =
@@ -114,6 +115,52 @@ public class Proposal {
   }
 
   public record Section(int step, String heading, String body) {}
+
+  private static final List<String> HEADINGS =
+      List.of("Предлог-наслов", "Академска област", "Тип на тема", "Краток опис", "Проблем", "Цели",
+          "Предложено решение", "Методологија", "Технологии и ресурси", "Очекувани резултати",
+          "Евалуација", "Времетраење", "Дополнителни белешки");
+
+  private static final List<String> TOPIC =
+      List.of("Опис на темата", "Цел на темата", "Потребни предзнаења", "Технологии", "Очекуван резултат");
+
+  // Splits a submitted snapshot into sections for display. An unknown format stays one section.
+  public static List<Section> read(Submission r) {
+    String text = plain(r.proposal);
+    var whole = List.of(new Section(1, "Поднесен предлог", text));
+    var sections = new ArrayList<Section>();
+    if ("TOPIC_APPLICATION".equals(r.kind)) {
+      String end = String.join("\n", "", "Мотивација", plain(r.motivation), "Предзнаења", plain(r.experience),
+          plain(r.note), "Ова не е официјална пријава на дипломска работа.");
+      var head = text.split("\n", 4);
+      if (!text.endsWith(end) || head.length < 4 || !head[2].startsWith("Ментор · ")) return whole;
+      sections.add(new Section(1, "Мотивација", plain(r.motivation)));
+      sections.add(new Section(1, "Предзнаења", plain(r.experience)));
+      sections.add(new Section(1, "Коментар", plain(r.note)));
+      String topic = head[3].substring(0, Math.max(0, head[3].length() - end.length()));
+      var lines = topic.split("\n", -1);
+      if (lines.length == TOPIC.size())
+        for (int i = 0; i < lines.length; i++) sections.add(new Section(1, TOPIC.get(i), lines[i]));
+      else sections.add(new Section(1, "Објавена тема", topic));
+      return sections.stream().filter(section -> !section.body().isBlank()).toList();
+    }
+    int start = text.indexOf("\n\n");
+    if (!text.startsWith("Ментор · ") || start < 0 || !text.startsWith("Предлог-наслов\n", start + 2)) return whole;
+    for (String block : text.substring(start + 2).split("\n\n")) {
+      var parts = block.split("\n", 2);
+      int last = sections.isEmpty() ? -1 : HEADINGS.indexOf(sections.getLast().heading());
+      if (parts.length == 2 && HEADINGS.indexOf(parts[0]) > last) sections.add(new Section(1, parts[0], parts[1]));
+      else {
+        var before = sections.removeLast();
+        sections.add(new Section(1, before.heading(), before.body() + "\n\n" + block));
+      }
+    }
+    return sections;
+  }
+
+  private static String plain(String text) {
+    return Objects.toString(text, "").replace("\r\n", "\n").replace('\r', '\n');
+  }
 
   static String extra(Map<String, String> a, String... keys) {
     String s = "";

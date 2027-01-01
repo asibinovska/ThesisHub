@@ -309,9 +309,42 @@ public class DraftService {
     var events = db.queryForList(
         "select actor_id,status,to_char(occurred, 'DD.MM.YYYY HH24:MI') as occurred,message,snapshot from proposal_events where request_id=? order by id",
         requestId);
-    events.forEach(event -> event.computeIfPresent("message", (key, text) -> readable(text.toString())));
+    for (var event : events) {
+      String message = readable(Objects.toString(event.get("message"), ""));
+      var view = Event.of(event.get("status").toString(), message);
+      if (view.title().equals(CANCELLED)) message = message.substring(CANCELLED.length() + 3);
+      event.put("message", message);
+      event.put("title", view.title());
+      event.put("icon", view.icon());
+      event.put("tone", view.tone());
+    }
     return events;
   }
+
+  // ACCEPTED is stored for every agreement step, so there the message tells the steps apart.
+  record Event(String title, String icon, String tone) {
+    static Event of(String status, String message) {
+      if (status.equals("ACCEPTED")) {
+        if (message.startsWith(CANCELLED + " · ")) return new Event(CANCELLED, "x", "mute");
+        if (message.endsWith("Завршена прелиминарна согласност."))
+          return new Event("Завршена прелиминарна согласност", "flag", "good");
+        if (message.equals("Студентот потврди подготвеност.") || message.equals("Менторот потврди подготвеност."))
+          return new Event(message.substring(0, message.length() - 1), "user", "good");
+      }
+      return switch (status) {
+        case "SUBMITTED", "PENDING" -> Set.of("Изменета апликација.", "Поднесена изменета верзија.").contains(message)
+            ? new Event("Повторно поднесено", "doc", "") : new Event("Поднесено", "doc", "");
+        case "UNDER_REVIEW" -> new Event("Започнато разгледување", "clock", "");
+        case "REVISION_REQUESTED" -> new Event("Побарани корекции", "edit", "warn");
+        case "ACCEPTED" -> new Event("Прифатен предлог", "check", "good");
+        case "REJECTED" -> new Event("Одбиен предлог", "x", "bad");
+        case "WITHDRAWN" -> new Event("Повлечено барање", "undo", "mute");
+        default -> new Event("Затворено барање", "x", "mute");
+      };
+    }
+  }
+
+  private static final String CANCELLED = "Откажана согласност";
 
   // Older rows stored an internal status or a migration note. The rows themselves stay unchanged.
   private static String readable(String message) {

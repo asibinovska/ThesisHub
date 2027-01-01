@@ -54,10 +54,21 @@ public class Submission {
     return agreement == null ? status : agreement;
   }
 
+  // Position in the five-step path shown to the student; the fifth step is outside ThesisHub.
+  public int pathStep() {
+    return "COMPLETED".equals(agreement) ? 5 : agreement != null ? 4
+        : "REVISION_REQUESTED".equals(status) ? 2 : 3;
+  }
+
+  public boolean waiting() {
+    return Set.of("SUBMITTED", "UNDER_REVIEW").contains(status);
+  }
+
   public boolean inQueue(String filter) {
     return switch (filter) {
       case "" -> true;
       case "active" -> inProgress();
+      case "waiting" -> waiting();
       case "processed" -> !inProgress() && !"ACTIVE".equals(agreement);
       case "drafts" -> false;
       case "ACCEPTED" -> "ACTIVE".equals(agreement);

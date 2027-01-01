@@ -89,9 +89,11 @@ public class GuideController {
               && areas.size() <= 3
               && c.topicAreas().stream().map(x -> x.id.toString()).toList().containsAll(areas),
           "Избери од една до три активни области.");
-      var tech = f.getOrDefault("tech", List.of());
+      // The home page offers one technology, where an empty option means no experience yet.
+      boolean none = f.containsKey("none") || List.of("").equals(f.get("tech"));
+      var tech = f.getOrDefault("tech", List.of()).stream().filter(x -> !x.isBlank()).toList();
       check(
-          tech.isEmpty() == f.containsKey("none")
+          tech.isEmpty() == none
               && drafts.tools().values().stream().flatMap(List::stream).toList().containsAll(tech),
           "Избери технологии или означи дека немаш искуство.");
       var a = new HashMap<String, String>();

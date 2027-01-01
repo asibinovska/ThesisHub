@@ -97,10 +97,13 @@ public class Pages {
     model.addAttribute(
         "latest",
         c.published().stream()
-            .filter(t -> t.idea() || t.official() || t.status.equals("AVAILABLE"))
-            .limit(3)
+            .filter(t -> t.idea() || t.official() || c.accepting(t))
+            .limit(4)
             .toList());
-    if (path.equals("/")) model.addAttribute("subjects", drafts.subjects(c));
+    if (path.equals("/")) {
+      model.addAttribute("subjects", drafts.subjects(c));
+      model.addAttribute("techNames", drafts.tools().values().stream().flatMap(List::stream).toList());
+    }
     return view(model, path.equals("/") ? "home" : path.substring(1));
   }
 
@@ -170,7 +173,9 @@ public class Pages {
         var ids = drafts.subjectTopics(subject);
         list.removeIf(t -> !ids.contains(t.id));
       }
-      model.addAttribute("subjects", drafts.subjects(c));
+      var subjects = drafts.subjects(c);
+      model.addAttribute("subjects", subjects);
+      model.addAttribute("chips", chips(params, c, subjects));
       if (sort.equals("old")) Collections.reverse(list);
       if (sort.equals("az"))
         list.sort(
@@ -210,6 +215,32 @@ public class Pages {
         params,
         model);
     return view(model, "users");
+  }
+
+  // Every active filter becomes a link that leaves the others unchanged.
+  private Map<String, String> chips(
+      Map<String, String> params, Catalog c, List<DraftService.Subject> subjects) {
+    var chips = new LinkedHashMap<String, String>();
+    for (String key : List.of("q", "area", "status", "level", "kind", "tech", "mentor", "subject")) {
+      String value = params.getOrDefault(key, "").strip();
+      if (value.isEmpty()) continue;
+      Long id = value.matches("[1-9][0-9]{0,17}") ? Long.valueOf(value) : null;
+      String text = switch (key) {
+        case "area" -> id != null && c.areas.containsKey(id) ? c.areas.get(id).name : null;
+        case "mentor" -> id != null && c.users.containsKey(id) ? c.users.get(id).name() : null;
+        case "subject" -> subjects.stream().filter(x -> x.code().equals(value)).map(x -> x.name()).findFirst().orElse(null);
+        case "status" -> value.equals("AVAILABLE") ? "Примаат апликации" : labels().get(value);
+        case "level", "kind" -> labels().get(value);
+        case "tech" -> "Технологија: " + value;
+        default -> "„" + value + "“";
+      };
+      var rest = UriComponentsBuilder.fromPath("/topics");
+      params.forEach((k, v) -> {
+        if (!k.equals(key) && !k.equals("p") && !v.isBlank() && k.matches("[a-z]+")) rest.queryParam(k, "{" + k + "}");
+      });
+      chips.put(Objects.toString(text, "Непознат филтер"), rest.encode().buildAndExpand(params).toUriString());
+    }
+    return chips;
   }
 
   @GetMapping("/topics/compare")
@@ -305,6 +336,16 @@ public class Pages {
       model.addAttribute("latest", saved.stream().findFirst().orElse(null));
       model.addAttribute("saved", saved.stream()
           .filter(d -> d.name().toLowerCase(Locale.ROOT).contains(query)).toList());
+      if (req.getRequestURI().endsWith("/dashboard")) {
+        // One proposal leads the page: the agreement, then what is in progress, then the last outcome.
+        var lead = Optional.ofNullable(c.active(c.id()))
+            .or(() -> inbox.stream().filter(Submission::inProgress)
+                .min(Comparator.comparing(r -> !"REVISION_REQUESTED".equals(r.status))))
+            .or(() -> saved.isEmpty() ? inbox.stream().findFirst() : Optional.empty())
+            .orElse(null);
+        model.addAttribute("lead", lead);
+        if (lead != null) model.addAttribute("events", newestFirst(lead.id).stream().limit(3).toList());
+      }
     }
     var own =
         c.topics.values().stream()
@@ -365,12 +406,19 @@ public class Pages {
             : path.endsWith("/topics") ? "manage" : path.substring(path.lastIndexOf('/') + 1));
   }
 
+  private List<Map<String, Object>> newestFirst(Long request) {
+    var events = drafts.history(request);
+    Collections.reverse(events);
+    return events;
+  }
+
   @GetMapping({"/student/requests/{id}", "/mentor/requests/{id}"})
   String request(@PathVariable Long id, Model model, @ModelAttribute("c") Catalog c) {
     var r = c.own(id);
     model.addAttribute("r", r);
-    model.addAttribute("events", drafts.history(id));
-      if (c.role("STUDENT")) model.addAttribute("linkedDraft", drafts.forRequest(c.id(), id));
+    model.addAttribute("events", newestFirst(id));
+    model.addAttribute("sections", Proposal.read(r));
+    if (c.role("STUDENT")) model.addAttribute("linkedDraft", drafts.forRequest(c.id(), id));
     return view(model, "proposal-review");
   }
 
