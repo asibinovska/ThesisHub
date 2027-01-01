@@ -248,7 +248,9 @@ class PresentationIT extends WebFlowIT {
     int topics = count(book, "class=\"sheet\"");
     assertTrue(topics > 1 && topics <= 8, "Теми: " + topics);
     assertTrue(book.contains("01 / 0" + topics));
-    assertEquals(topics, count(book, ">Погледни тема</a>"));
+    assertEquals(topics, count(book, ">Погледни тема<"));
+    assertEquals(topics, count(book, ">Опис на темата<"));
+    assertTrue(book.contains("<li>Spring Boot</li>"), "Технологиите се одделни ознаки");
     assertEquals(topics, count(book.substring(book.indexOf("<noscript>")), "<a href=\"/topics/"));
     assertTrue(book.contains("Илустративна идеја") && book.contains("Прима апликации"), "Видот на темата се гледа");
     var ids = Pattern.compile("data-topic=\"(\\d+)\"").matcher(book);
